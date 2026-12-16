@@ -1251,12 +1251,24 @@
     }
 
     @media print {
-      body { background: #ffffff !important; color: #111827 !important; }
+      @page { size: A4 portrait; margin: 11mm 13mm; }
+      body { background: #ffffff !important; color: #111827 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       .app-shell { max-width: none !important; border: none !important; padding: 0 !important; background: #ffffff !important; box-shadow: none !important; }
       .topbar, .bottom-nav, .fab, .no-print, .sheet-backdrop, .toast, .notice-bar { display: none !important; }
-      .page { padding: 0 !important; }
-      .report-scroll { overflow: visible !important; }
+      .page { padding: 0 !important; gap: 0 !important; }
+      .report-scroll { overflow: visible !important; padding: 0 !important; }
       .report-paper { border: none !important; box-shadow: none !important; min-width: 0 !important; padding: 0 !important; }
+      .report-heading { margin-bottom: 10px !important; }
+      .report-heading h2 { font-size: 11.5pt !important; line-height: 1.3 !important; }
+      .report-heading p { font-size: 9.5pt !important; margin-top: 2px !important; }
+      .report-table { font-size: 8.6pt !important; margin-bottom: 10px !important; }
+      .report-table th, .report-table td { padding: 3px 6px !important; border: 1px solid #1e293b !important; }
+      .report-table thead th { padding: 4.5px 6px !important; font-size: 8.8pt !important; }
+      .report-table .r { font-size: 9pt !important; }
+      .report-table tr.total-row td { padding: 4.5px 6px !important; font-size: 9.2pt !important; }
+      .report-table tr, .report-sign { break-inside: avoid; page-break-inside: avoid; }
+      .report-sign { margin-top: 12px !important; font-size: 9.5pt !important; }
+      .report-sign-space { height: 40px !important; }
     }
   </style>
 </head>
@@ -2508,13 +2520,13 @@
         }
 
         const segHtml =
-          '<div class="segmented" role="tablist" aria-label="Tampilan buku tahun ' + yc.tahun + '">' +
+          '<div class="segmented no-print" role="tablist" aria-label="Tampilan buku tahun ' + yc.tahun + '">' +
             '<a href="#buku-' + yc.tahun + '" class="seg-btn' + (tab === "catatan" ? " active" : "") + '">Catatan</a>' +
             '<a href="#buku-' + yc.tahun + '-laporan" class="seg-btn' + (tab === "laporan" ? " active" : "") + '">Laporan & Cetak</a>' +
           '</div>';
 
         const summaryHtml =
-          '<div class="kpi-grid">' +
+          '<div class="kpi-grid no-print">' +
             '<div class="kpi-card"><div class="kpi-head"><span class="t-caption">Saldo buku kas</span><span class="kpi-icon brand">' + svgIcon("wallet", 16) + '</span></div><div class="kpi-val num c-brand">' + esc(rupiahMask(yc.saldoBukuKas)) + '</div><div class="t-caption">Sisa dibawa ' + esc(rupiahMask(yc.sisaDibawa)) + '</div></div>' +
             '<div class="kpi-card"><div class="kpi-head"><span class="t-caption">Arus kas ' + yc.tahun + '</span><span class="kpi-icon in">' + svgIcon("heartHand", 16) + '</span></div><div class="kpi-val num" style="font-size:14.5px"><span class="c-in">+' + esc(rupiahRingkas(yc.totalMasuk)) + '</span> · <span class="c-out">-' + esc(rupiahRingkas(yc.totalKeluar)) + '</span></div><div class="t-caption">' + yc.jumlahMeninggal + ' warga meninggal</div></div>' +
           '</div>';
@@ -2653,7 +2665,7 @@
             '<tr>' +
               '<td class="c">' + (r.no != null ? esc(r.no) : "") + '</td>' +
               '<td>' + esc(tglTxt) + '</td>' +
-              '<td>' + esc(r.uraian) + (r.ket ? '<br><span style="color:#6b7280;font-size:10.5px">' + esc(r.ket) + '</span>' : '') + '</td>' +
+              '<td>' + esc(r.uraian) + (r.ket ? ' <span style="color:#64748b;font-size:10.5px;font-weight:400">(' + esc(r.ket) + ')</span>' : '') + '</td>' +
               '<td class="r">' + (r.masuk > 0 ? esc(rupiah(r.masuk)) : "-") + '</td>' +
               '<td class="r">' + (r.keluar > 0 ? esc(rupiah(r.keluar)) : "-") + '</td>' +
               '<td class="r">' + esc(rupiah(r.sisa)) + '</td>' +
