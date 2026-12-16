@@ -472,10 +472,12 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
+      justify-content: flex-start;
+      text-align: center;
       gap: 6px;
       color: #ffffff;
       font-size: 11.5px;
+      line-height: 1.2;
       font-weight: 600;
       border-radius: 14px;
       padding: 6px 4px;
@@ -1383,8 +1385,125 @@
       font-size: 13.5px;
     }
 
+    .invite-sheet-2up {
+      background: #ffffff;
+      color: #111827;
+      font-family: 'Poppins', 'Plus Jakarta Sans', sans-serif;
+      font-weight: 500;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 22px 20px;
+      min-width: 960px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      box-shadow: var(--shadow-card);
+      position: relative;
+    }
+
+    .invite-sheet-2up::before {
+      content: "";
+      position: absolute;
+      top: 14px;
+      bottom: 14px;
+      left: 50%;
+      border-left: 1px dashed #cbd5e1;
+      pointer-events: none;
+    }
+
+    .invite-doc {
+      font-size: 11.5px;
+      line-height: 1.48;
+      color: #111827;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .invite-kop {
+      text-align: center;
+      padding-bottom: 7px;
+      border-bottom: 2.8px solid #111827;
+      margin-bottom: 10px;
+    }
+
+    .invite-kop-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.35;
+      letter-spacing: 0.01em;
+    }
+
+    .invite-kop-sub {
+      font-size: 11.5px;
+      font-weight: 500;
+      margin-top: 1px;
+    }
+
+    .invite-kepada-wrap {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 12px;
+    }
+
+    .invite-kepada {
+      width: 48%;
+      font-size: 11.5px;
+      line-height: 1.45;
+    }
+
+    .invite-para {
+      margin: 0 0 9px;
+      white-space: pre-line;
+    }
+
+    .invite-detail {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 2px 0 11px 16px;
+      font-size: 11.5px;
+      width: calc(100% - 16px);
+    }
+
+    .invite-detail td {
+      padding: 1.5px 0;
+      vertical-align: top;
+      line-height: 1.45;
+    }
+
+    .invite-detail td.lbl { width: 68px; white-space: nowrap; }
+    .invite-detail td.sep { width: 14px; text-align: center; }
+
+    .invite-agenda-item {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 2px;
+    }
+
+    .invite-agenda-no { flex-shrink: 0; min-width: 15px; }
+
+    .invite-sign-wrap {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 8px;
+      padding-right: 26px;
+    }
+
+    .invite-sign {
+      text-align: center;
+      min-width: 170px;
+      font-size: 11.5px;
+      line-height: 1.4;
+    }
+
+    .invite-sign-space { height: 42px; }
+
+    .invite-sign-name {
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
     @media print {
-      @page { size: A4 portrait; margin: 11mm 13mm; }
       body { background: #ffffff !important; color: #111827 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       .app-shell { max-width: none !important; border: none !important; padding: 0 !important; background: #ffffff !important; box-shadow: none !important; }
       .topbar, .bottom-nav, .fab, .no-print, .sheet-backdrop, .toast, .notice-bar { display: none !important; }
@@ -1402,8 +1521,21 @@
       .report-table tr, .report-sign { break-inside: avoid; page-break-inside: avoid; }
       .report-sign { margin-top: 12px !important; font-size: 9.5pt !important; }
       .report-sign-space { height: 40px !important; }
+      .invite-sheet-2up {
+        border: none !important;
+        box-shadow: none !important;
+        min-width: 0 !important;
+        padding: 0 !important;
+        gap: 16mm !important;
+      }
+      .invite-sheet-2up::before { display: none !important; }
+      .invite-doc { font-size: 9.5pt !important; line-height: 1.45 !important; }
+      .invite-kop-title { font-size: 10.5pt !important; }
+      .invite-kop-sub, .invite-kepada, .invite-detail, .invite-sign { font-size: 9.5pt !important; }
+      .invite-sign-space { height: 14mm !important; }
     }
   </style>
+  <style id="print-page-rule">@page { size: A4 portrait; margin: 11mm 13mm; }</style>
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -1454,6 +1586,7 @@
       const HIDE_BAL_KEY = "krk_hide_bal_v1";
       const THEME_KEY = "krk_theme_v1";
       const FONT_SCALE_KEY = "krk_font_scale_v1";
+      const INVITE_DRAFT_KEY = "krk_invite_draft_v1";
 
       // Hapus sisa data simulasi/cache lama agar hanya memuat data asli Apps Script
       try {
@@ -1463,10 +1596,91 @@
         sessionStorage.removeItem(DEMO_USER_KEY);
       } catch (_) {}
 
+      const HARI_NAMA = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
       const BULAN_NAMA = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
       const BULAN_SINGKAT = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agt","Sep","Okt","Nov","Des"];
       const SARAN_IN = ["Sumbangan Makam", "Isi Kas", "Sumbangan Warga"];
       const SARAN_OUT = ["Belanja Papan", "Belanja Triplek", "Belanja Payung", "Kain Kafan & Perlengkapan"];
+      const INVITE_PRESETS = {
+        rk: {
+          label: "Rukun Kematian",
+          kop1: "RUKUN KEMATIAN",
+          kop2: "DUSUN SINGGAHAN DESA PELEM",
+          kop3: "",
+          kepada1: "Kepada",
+          kepada2: "Yth. Bapak/Ibu ..............................",
+          kepada3: "di tempat",
+          salamPembuka: "Assalamualaikum Wr. Wb.",
+          pembuka: "Mengharap kehadiran Bapak / Ibu pada :",
+          tglAcara: "2026-01-13",
+          malamMode: false,
+          hari: "Selasa",
+          waktu: "19.30 WIB (Ba'da Isya')",
+          tempat: "Rumah Bapak KASUN",
+          acara: [
+            { judul: "Musyawarah Rukun Kematian", catatan: "" },
+            { judul: "Laporan Keuangan Tahun 2025", catatan: "" }
+          ],
+          penutup: "Demikian undangan ini kami buat, atas Kerjasamanya disampaikan terima kasih.",
+          salamPenutup: "Wassalamualaikum Wr. Wb.",
+          tempatTerbit: "Pare",
+          tglTerbit: "2026-01-10",
+          jabatan: "Ketua",
+          namaTtd: "ASNAPUN"
+        },
+        qurban_pelunasan: {
+          label: "Qurban · Pelunasan",
+          kop1: "PANITIA PENGHIMPUN DANA QURBAN",
+          kop2: "LINGKUNGAN MASJID AL-JIHAAD",
+          kop3: "Singgahan-Pelem-Pare",
+          kepada1: "Kepada",
+          kepada2: "Yth. Bapak/Ibu ..............................",
+          kepada3: "di tempat",
+          salamPembuka: "Assalamualaikum Wr. Wb.",
+          pembuka: "Mengharap kehadiran Bapak / Ibu besok pada :",
+          tglAcara: "2026-05-16",
+          malamMode: true,
+          hari: "Sabtu Malam Minggu",
+          waktu: "19.00 WIB (Ba'da Isya')",
+          tempat: "Rumah Bapak SUTRISNO",
+          acara: [
+            { judul: "Informasi tentang Qurban", catatan: "(Bagi yang belum Betok/Giliran terakhir, diharap menuliskan : atas nama yang berqurban)" },
+            { judul: "Pelunasan", catatan: "" }
+          ],
+          penutup: "Demikian undangan ini kami buat, atas Kerjasamanya disampaikan terima kasih.",
+          salamPenutup: "Wassalamualaikum Wr. Wb.",
+          tempatTerbit: "Pare",
+          tglTerbit: "2026-05-12",
+          jabatan: "Ketua",
+          namaTtd: "SUTRISNO"
+        },
+        qurban_buku: {
+          label: "Qurban · Tabungan",
+          kop1: "PANITIA PENGHIMPUN DANA QURBAN",
+          kop2: "LINGKUNGAN MASJID AL-JIHAAD",
+          kop3: "Singgahan-Pelem-Pare",
+          kepada1: "Kepada",
+          kepada2: "Yth. Bapak/Ibu ..............................",
+          kepada3: "di tempat",
+          salamPembuka: "Assalamualaikum Wr. Wb.",
+          pembuka: "Mengharap kehadiran Bapak / Ibu besok pada :",
+          tglAcara: "2026-04-18",
+          malamMode: true,
+          hari: "Sabtu Malam Minggu",
+          waktu: "19.00 WIB (Ba'da Isya')",
+          tempat: "Rumah Bapak SUTRISNO",
+          acara: [
+            { judul: "Informasi tentang Qurban", catatan: "" },
+            { judul: "Harap membawa buku tabungan Qurban untuk dicocokkan di bendahara", catatan: "" }
+          ],
+          penutup: "Demikian undangan ini kami buat, atas Kerjasamanya disampaikan terima kasih.",
+          salamPenutup: "Wassalamualaikum Wr. Wb.",
+          tempatTerbit: "Pare",
+          tglTerbit: "2026-04-15",
+          jabatan: "Ketua",
+          namaTtd: "SUTRISNO"
+        }
+      };
       const SAMPUL_GRAD = [
         "linear-gradient(155deg, #102a4c 0%, #1e4b85 100%)",
         "linear-gradient(155deg, #134e4a 0%, #0f766e 100%)",
@@ -1547,6 +1761,65 @@
         return y + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
       }
 
+      function getHariFromYMD(ymd, malamMode) {
+        if (!ymd || !/^\d{4}-\d{2}-\d{2}$/.test(ymd)) return "";
+        const p = ymd.split("-");
+        const dt = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+        if (isNaN(dt.getTime())) return "";
+        const idx = dt.getDay();
+        const hari = HARI_NAMA[idx] || "";
+        if (malamMode) {
+          const nextHari = HARI_NAMA[(idx + 1) % 7] || "";
+          return hari + " Malam " + nextHari;
+        }
+        return hari;
+      }
+
+      function clonePreset(key) {
+        const src = INVITE_PRESETS[key] || INVITE_PRESETS.rk;
+        return {
+          preset: INVITE_PRESETS[key] ? key : "rk",
+          kop1: src.kop1,
+          kop2: src.kop2,
+          kop3: src.kop3,
+          kepada1: src.kepada1,
+          kepada2: src.kepada2,
+          kepada3: src.kepada3,
+          salamPembuka: src.salamPembuka,
+          pembuka: src.pembuka,
+          tglAcara: src.tglAcara,
+          malamMode: Boolean(src.malamMode),
+          hari: src.hari,
+          waktu: src.waktu,
+          tempat: src.tempat,
+          acara: (src.acara || []).map(function (a) { return { judul: a.judul || "", catatan: a.catatan || "" }; }),
+          penutup: src.penutup,
+          salamPenutup: src.salamPenutup,
+          tempatTerbit: src.tempatTerbit,
+          tglTerbit: src.tglTerbit,
+          jabatan: src.jabatan,
+          namaTtd: src.namaTtd
+        };
+      }
+
+      function loadInviteDraft() {
+        try {
+          const raw = localStorage.getItem(INVITE_DRAFT_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === "object" && parsed.kop1 != null) {
+              if (!Array.isArray(parsed.acara)) parsed.acara = [];
+              return parsed;
+            }
+          }
+        } catch (_) {}
+        return clonePreset("rk");
+      }
+
+      function saveInviteDraft(inv) {
+        try { localStorage.setItem(INVITE_DRAFT_KEY, JSON.stringify(inv)); } catch (_) {}
+      }
+
       function svgIcon(name, size) {
         const s = size || 20;
         const icons = {
@@ -1569,7 +1842,8 @@
           fileText: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
           heartHand: '<path d="M12 21s-7-4.5-9-9a5.2 5.2 0 0 1 9-4.7A5.2 5.2 0 0 1 21 12c-2 4.5-9 9-9 9z"/>',
           shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
-          chevronDown: '<polyline points="6 9 12 15 18 9"/>'
+          chevronDown: '<polyline points="6 9 12 15 18 9"/>',
+          mail: '<rect x="2" y="4" width="20" height="16" rx="3"/><polyline points="22 6 12 13 2 6"/>'
         };
         return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (icons[name] || '') + '</svg>';
       }
@@ -1851,6 +2125,8 @@
         searchQuery: "",
         confirmOpenYear: false,
         configOpen: false,
+        invite: loadInviteDraft(),
+        inviteOpen: { head: false, isi: true, foot: false },
         saving: false,
         route: { page: "beranda", year: null, tab: "catatan" }
       };
@@ -2367,6 +2643,162 @@
         }
       }
 
+      async function downloadInvitePDF() {
+        if (!window.jspdf || !window.jspdf.jsPDF) {
+          showToast("Modul PDF sedang dimuat, coba ketuk lagi.");
+          return;
+        }
+        try {
+          const inv = state.invite;
+          const doc = new window.jspdf.jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+          const fontName = await registerPoppinsPDF(doc);
+          const colW = 128;
+          const xCols = [12, 157];
+
+          const drawHalf = function (x0) {
+            let y = 16;
+            doc.setTextColor(17, 24, 39);
+            doc.setFont(fontName, "bold");
+            doc.setFontSize(10.5);
+            if (inv.kop1) { doc.text(inv.kop1, x0 + colW / 2, y, { align: "center" }); y += 5; }
+            if (inv.kop2) { doc.text(inv.kop2, x0 + colW / 2, y, { align: "center" }); y += 4.8; }
+            if (inv.kop3) {
+              doc.setFont(fontName, "normal");
+              doc.setFontSize(9.5);
+              doc.text(inv.kop3, x0 + colW / 2, y, { align: "center" });
+              y += 4.5;
+            }
+            y += 1.2;
+            doc.setDrawColor(17, 24, 39);
+            doc.setLineWidth(0.75);
+            doc.line(x0, y, x0 + colW, y);
+            y += 6.5;
+
+            doc.setFont(fontName, "normal");
+            doc.setFontSize(9.3);
+            const kepX = x0 + 68;
+            if (inv.kepada1) { doc.text(inv.kepada1, kepX, y); y += 4.5; }
+            if (inv.kepada2) { doc.text(inv.kepada2, kepX, y); y += 4.5; }
+            if (inv.kepada3) { doc.text(inv.kepada3, kepX, y); y += 5; }
+            y += 3;
+
+            if (inv.salamPembuka) { doc.text(inv.salamPembuka, x0, y); y += 6.5; }
+            if (inv.pembuka) {
+              const pLines = doc.splitTextToSize(inv.pembuka, colW);
+              doc.text(pLines, x0, y);
+              y += pLines.length * 4.5 + 2.5;
+            }
+
+            const lblX = x0 + 9;
+            const sepX = x0 + 28;
+            const valX = x0 + 31;
+            const valW = colW - 31;
+            const rows = [
+              { l: "Hari", v: inv.hari || getHariFromYMD(inv.tglAcara, inv.malamMode) || "-" },
+              { l: "Tanggal", v: inv.tglAcara ? tglIndo(inv.tglAcara) : "-" },
+              { l: "Waktu", v: inv.waktu || "-" },
+              { l: "Tempat", v: inv.tempat || "-" }
+            ];
+            rows.forEach(function (rw) {
+              doc.text(rw.l, lblX, y);
+              doc.text(":", sepX, y);
+              const lines = doc.splitTextToSize(rw.v, valW);
+              doc.text(lines, valX, y);
+              y += Math.max(1, lines.length) * 4.6;
+            });
+
+            doc.text("Acara", lblX, y);
+            doc.text(":", sepX, y);
+            const agenda = (inv.acara || []).filter(function (a) { return (a.judul || "").trim() || (a.catatan || "").trim(); });
+            if (!agenda.length) {
+              y += 5;
+            } else {
+              agenda.forEach(function (ag, idx) {
+                const noTxt = (idx + 1) + ".";
+                doc.text(noTxt, valX, y);
+                const jLines = doc.splitTextToSize(ag.judul || "", valW - 5);
+                if (jLines.length) {
+                  doc.text(jLines, valX + 5, y);
+                  y += jLines.length * 4.5;
+                } else {
+                  y += 4.5;
+                }
+                if (ag.catatan && ag.catatan.trim()) {
+                  const cLines = doc.splitTextToSize(ag.catatan.trim(), valW - 5);
+                  doc.text(cLines, valX + 5, y);
+                  y += cLines.length * 4.3;
+                }
+              });
+            }
+
+            y += 4;
+            if (inv.penutup) {
+              const penLines = doc.splitTextToSize(inv.penutup, colW);
+              doc.text(penLines, x0, y);
+              y += penLines.length * 4.5 + 3;
+            }
+            if (inv.salamPenutup) {
+              doc.text(inv.salamPenutup, x0, y);
+              y += 7;
+            }
+
+            const sigX = x0 + colW * 0.73;
+            const terbitTxt = (inv.tempatTerbit || "Pare") + ", " + (inv.tglTerbit ? tglIndo(inv.tglTerbit) : "-");
+            doc.text(terbitTxt, sigX, y, { align: "center" });
+            y += 4.6;
+            doc.text(inv.jabatan || "Ketua", sigX, y, { align: "center" });
+            y += 18;
+            doc.setFont(fontName, "bold");
+            const nama = inv.namaTtd || "....................";
+            doc.text(nama, sigX, y, { align: "center" });
+            const nw = doc.getTextWidth(nama);
+            doc.setLineWidth(0.35);
+            doc.line(sigX - nw / 2, y + 0.8, sigX + nw / 2, y + 0.8);
+          };
+
+          xCols.forEach(drawHalf);
+          const slug = String(inv.kop1 || "Undangan").replace(/[^\w]+/g, "_").replace(/^_+|_+$/g, "");
+          doc.save("Undangan_" + (slug || "Resmi") + "_" + (inv.tglAcara || "baru") + ".pdf");
+          showToast("PDF undangan (2 lembar/halaman A4) dibuat.");
+        } catch (err) {
+          showToast("Gagal membuat PDF undangan: " + (err && err.message ? err.message : "coba lagi."));
+        }
+      }
+
+      async function shareInviteText() {
+        const inv = state.invite;
+        const agendaTxt = (inv.acara || [])
+          .filter(function (a) { return (a.judul || "").trim() || (a.catatan || "").trim(); })
+          .map(function (a, i) {
+            return (i + 1) + ". " + (a.judul || "") + (a.catatan ? "\n   " + a.catatan : "");
+          }).join("\n");
+        const msg =
+          "*" + (inv.kop1 || "") + "*\n" +
+          "*" + (inv.kop2 || "") + "*\n" +
+          (inv.kop3 ? inv.kop3 + "\n" : "") + "\n" +
+          (inv.kepada1 ? inv.kepada1 + "\n" : "") +
+          (inv.kepada2 ? inv.kepada2 + "\n" : "") +
+          (inv.kepada3 ? inv.kepada3 + "\n\n" : "") +
+          (inv.salamPembuka ? inv.salamPembuka + "\n\n" : "") +
+          (inv.pembuka ? inv.pembuka + "\n\n" : "") +
+          "Hari    : " + (inv.hari || getHariFromYMD(inv.tglAcara, inv.malamMode) || "-") + "\n" +
+          "Tanggal : " + (inv.tglAcara ? tglIndo(inv.tglAcara) : "-") + "\n" +
+          "Waktu   : " + (inv.waktu || "-") + "\n" +
+          "Tempat  : " + (inv.tempat || "-") + "\n" +
+          "Acara   :\n" + (agendaTxt || "-") + "\n\n" +
+          (inv.penutup ? inv.penutup + "\n\n" : "") +
+          (inv.salamPenutup ? inv.salamPenutup + "\n\n" : "") +
+          (inv.tempatTerbit || "Pare") + ", " + (inv.tglTerbit ? tglIndo(inv.tglTerbit) : "-") + "\n" +
+          (inv.jabatan || "Ketua") + "\n*" + (inv.namaTtd || "") + "*";
+        if (navigator.share) {
+          try { await navigator.share({ title: inv.kop1 || "Undangan", text: msg }); return; } catch (_) {}
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(msg);
+          showToast("Teks undangan untuk WhatsApp disalin.");
+        }
+      }
+
       async function shareReport(tahun) {
         const yc = getYearCalc(tahun);
         if (!yc) return;
@@ -2467,7 +2899,7 @@
           '<div class="quick-dock">' +
             (state.user
               ? '<button type="button" class="dock-item" data-action="open-catat"><span class="dock-icon">' + svgIcon("plus", 20) + '</span><span>Catat</span></button>'
-              : '<a href="#akun" class="dock-item"><span class="dock-icon">' + svgIcon("user", 20) + '</span><span>Masuk</span></a>') +
+              : '<a href="#undangan" class="dock-item"><span class="dock-icon">' + svgIcon("mail", 20) + '</span><span style="text-align:center;line-height:1.15">Buat Undangan</span></a>') +
             '<a href="#buku-' + yc.tahun + '" class="dock-item"><span class="dock-icon">' + svgIcon("book", 20) + '</span><span>Buku ' + yc.tahun + '</span></a>' +
             '<a href="#buku-' + yc.tahun + '-laporan" class="dock-item"><span class="dock-icon">' + svgIcon("fileText", 20) + '</span><span>Laporan</span></a>' +
             '<button type="button" class="dock-item" data-action="pdf" data-year="' + yc.tahun + '"><span class="dock-icon">' + svgIcon("download", 20) + '</span><span>Unduh PDF</span></button>' +
@@ -2595,7 +3027,17 @@
               : '<div class="empty-state">Belum ada catatan di tahun ini.</div>') +
           '</section>';
 
-        return renderStatusBanner() + chipsHtml + heroHtml + statsHtml + menujuHtml + chartsHtml + latestHtml;
+        const inviteShortcutHtml = state.user
+          ? '<a href="#undangan" class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px">' +
+              '<div style="display:flex;align-items:center;gap:12px;min-width:0">' +
+                '<div class="tx-squircle k" style="background:var(--brand-soft);color:var(--brand)">' + svgIcon("mail", 20) + '</div>' +
+                '<div style="min-width:0"><div class="t-section">Buat Undangan Resmi</div><div class="t-caption">Rukun Kematian & Panitia Qurban (2 lembar/A4)</div></div>' +
+              '</div>' +
+              '<span class="c-brand t-caption" style="font-weight:700;flex-shrink:0">Buka →</span>' +
+            '</a>'
+          : '';
+
+        return renderStatusBanner() + chipsHtml + heroHtml + inviteShortcutHtml + statsHtml + menujuHtml + chartsHtml + latestHtml;
       }
 
       function renderBukuList() {
@@ -3050,6 +3492,214 @@
         return renderStatusBanner() + authCard + profileCard + usersCard + settingsCard;
       }
 
+      function renderInvitePaperHTML(inv) {
+        const hariTxt = inv.hari || getHariFromYMD(inv.tglAcara, inv.malamMode) || "-";
+        const tglAcaraTxt = inv.tglAcara ? tglIndo(inv.tglAcara) : "-";
+        const tglTerbitTxt = inv.tglTerbit ? tglIndo(inv.tglTerbit) : "-";
+        const agendaItems = (inv.acara || []).filter(function (a) {
+          return (a.judul || "").trim() || (a.catatan || "").trim();
+        });
+        const agendaHtml = agendaItems.length
+          ? agendaItems.map(function (a, i) {
+              return (
+                '<div class="invite-agenda-item">' +
+                  '<span class="invite-agenda-no">' + (i + 1) + '.</span>' +
+                  '<div>' +
+                    '<div>' + esc(a.judul) + '</div>' +
+                    (a.catatan && a.catatan.trim() ? '<div>' + esc(a.catatan.trim()) + '</div>' : '') +
+                  '</div>' +
+                '</div>'
+              );
+            }).join("")
+          : '<div>-</div>';
+
+        const singleDoc =
+          '<div class="invite-doc">' +
+            '<div class="invite-kop">' +
+              (inv.kop1 ? '<div class="invite-kop-title">' + esc(inv.kop1) + '</div>' : '') +
+              (inv.kop2 ? '<div class="invite-kop-title">' + esc(inv.kop2) + '</div>' : '') +
+              (inv.kop3 ? '<div class="invite-kop-sub">' + esc(inv.kop3) + '</div>' : '') +
+            '</div>' +
+            '<div class="invite-kepada-wrap">' +
+              '<div class="invite-kepada">' +
+                (inv.kepada1 ? '<div>' + esc(inv.kepada1) + '</div>' : '') +
+                (inv.kepada2 ? '<div>' + esc(inv.kepada2) + '</div>' : '') +
+                (inv.kepada3 ? '<div>' + esc(inv.kepada3) + '</div>' : '') +
+              '</div>' +
+            '</div>' +
+            (inv.salamPembuka ? '<p class="invite-para">' + esc(inv.salamPembuka) + '</p>' : '') +
+            (inv.pembuka ? '<p class="invite-para">' + esc(inv.pembuka) + '</p>' : '') +
+            '<table class="invite-detail">' +
+              '<tr><td class="lbl">Hari</td><td class="sep">:</td><td>' + esc(hariTxt) + '</td></tr>' +
+              '<tr><td class="lbl">Tanggal</td><td class="sep">:</td><td>' + esc(tglAcaraTxt) + '</td></tr>' +
+              '<tr><td class="lbl">Waktu</td><td class="sep">:</td><td>' + esc(inv.waktu || "-") + '</td></tr>' +
+              '<tr><td class="lbl">Tempat</td><td class="sep">:</td><td>' + esc(inv.tempat || "-") + '</td></tr>' +
+              '<tr><td class="lbl">Acara</td><td class="sep">:</td><td>' + agendaHtml + '</td></tr>' +
+            '</table>' +
+            (inv.penutup ? '<p class="invite-para">' + esc(inv.penutup) + '</p>' : '') +
+            (inv.salamPenutup ? '<p class="invite-para">' + esc(inv.salamPenutup) + '</p>' : '') +
+            '<div class="invite-sign-wrap">' +
+              '<div class="invite-sign">' +
+                '<div>' + esc((inv.tempatTerbit || "Pare") + ", " + tglTerbitTxt) + '</div>' +
+                '<div>' + esc(inv.jabatan || "Ketua") + '</div>' +
+                '<div class="invite-sign-space"></div>' +
+                '<div class="invite-sign-name">' + esc(inv.namaTtd || "....................") + '</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+
+        return (
+          '<div class="report-scroll">' +
+            '<div class="invite-sheet-2up">' + singleDoc + singleDoc + '</div>' +
+          '</div>'
+        );
+      }
+
+      function renderInviteSummaries(inv) {
+        return {
+          head: (inv.kop1 || "Kop belum diisi") + (inv.kop2 ? " · " + inv.kop2 : ""),
+          isi: (inv.hari || getHariFromYMD(inv.tglAcara, inv.malamMode) || "-") + ", " + (inv.tglAcara ? tglIndo(inv.tglAcara) : "-") + " · " + (inv.acara || []).length + " acara",
+          foot: (inv.tempatTerbit || "Pare") + ", " + (inv.tglTerbit ? tglIndo(inv.tglTerbit) : "-") + " · " + (inv.jabatan || "Ketua") + ": " + (inv.namaTtd || "-")
+        };
+      }
+
+      function renderUndangan() {
+        const inv = state.invite;
+        const sums = renderInviteSummaries(inv);
+
+        const presetsHtml =
+          '<section class="card no-print" style="padding:12px 14px">' +
+            '<div class="t-caption" style="margin-bottom:8px;font-weight:700">Template Undangan Siap Pakai</div>' +
+            '<div class="chip-row">' +
+              Object.keys(INVITE_PRESETS).map(function (k) {
+                return '<button type="button" class="chip-btn' + (inv.preset === k ? ' active' : '') + '" data-inv-preset="' + k + '">' + esc(INVITE_PRESETS[k].label) + '</button>';
+              }).join("") +
+            '</div>' +
+          '</section>';
+
+        const headCard =
+          '<section class="card no-print">' +
+            '<button type="button" class="accordion-btn" data-inv-toggle="head" aria-expanded="' + (state.inviteOpen.head ? "true" : "false") + '">' +
+              '<div style="min-width:0">' +
+                '<div class="t-section">1. Head (Kop Surat & Tujuan)</div>' +
+                '<div id="inv-sum-head" class="t-caption" style="margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(sums.head) + '</div>' +
+              '</div>' +
+              '<span style="display:inline-flex;align-items:center;gap:6px;flex-shrink:0">' +
+                '<span class="t-caption c-brand" style="font-weight:700">' + (state.inviteOpen.head ? "Tutup" : "Ubah") + '</span>' +
+                '<span class="accordion-chevron">' + svgIcon("chevronDown", 18) + '</span>' +
+              '</span>' +
+            '</button>' +
+            (state.inviteOpen.head
+              ? '<div class="invite-form-panel" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">' +
+                  '<div class="field"><label class="label" for="inv-kop1">Kop Baris 1 (Judul Utama)</label><input id="inv-kop1" class="input inv-field" data-inv-key="kop1" type="text" value="' + esc(inv.kop1) + '" placeholder="RUKUN KEMATIAN"/></div>' +
+                  '<div class="field"><label class="label" for="inv-kop2">Kop Baris 2 (Subjudul)</label><input id="inv-kop2" class="input inv-field" data-inv-key="kop2" type="text" value="' + esc(inv.kop2) + '" placeholder="DUSUN SINGGAHAN DESA PELEM"/></div>' +
+                  '<div class="field"><label class="label" for="inv-kop3">Kop Baris 3 (Alamat / Opsional)</label><input id="inv-kop3" class="input inv-field" data-inv-key="kop3" type="text" value="' + esc(inv.kop3) + '" placeholder="Singgahan-Pelem-Pare"/></div>' +
+                  '<div class="field-row">' +
+                    '<div class="field"><label class="label" for="inv-kepada1">Label Tujuan</label><input id="inv-kepada1" class="input inv-field" data-inv-key="kepada1" type="text" value="' + esc(inv.kepada1) + '" placeholder="Kepada"/></div>' +
+                    '<div class="field"><label class="label" for="inv-kepada3">Tempat Tujuan</label><input id="inv-kepada3" class="input inv-field" data-inv-key="kepada3" type="text" value="' + esc(inv.kepada3) + '" placeholder="di tempat"/></div>' +
+                  '</div>' +
+                  '<div class="field"><label class="label" for="inv-kepada2">Penerima</label><input id="inv-kepada2" class="input inv-field" data-inv-key="kepada2" type="text" value="' + esc(inv.kepada2) + '" placeholder="Yth. Bapak/Ibu .............................."/></div>' +
+                  '<button type="button" class="btn btn-primary" style="width:100%" data-inv-close="head">Simpan & Tutup Bagian Head</button>' +
+                '</div>'
+              : '') +
+          '</section>';
+
+        const agendaRowsHtml = (inv.acara || []).map(function (ag, idx) {
+          return (
+            '<div class="inv-agenda-row" data-idx="' + idx + '" style="padding:10px;border-radius:12px;background:var(--surface-2);border:1px solid var(--border);margin-bottom:8px">' +
+              '<div style="display:flex;gap:8px;align-items:center;margin-bottom:6px">' +
+                '<span class="t-caption num" style="font-weight:700;min-width:18px">' + (idx + 1) + '.</span>' +
+                '<input type="text" class="input inv-ag-judul" placeholder="Judul agenda / acara" value="' + esc(ag.judul) + '" style="flex:1" aria-label="Agenda ke-' + (idx + 1) + '"/>' +
+                '<button type="button" class="icon-btn c-out" data-inv-rm-agenda="' + idx + '" aria-label="Hapus agenda">' + svgIcon("trash", 18) + '</button>' +
+              '</div>' +
+              '<input type="text" class="input inv-ag-cat" placeholder="Keterangan tambahan (opsional, misal catatan dalam kurung)" value="' + esc(ag.catatan) + '" style="min-height:42px;font-size:13.5px" aria-label="Catatan agenda ke-' + (idx + 1) + '"/>' +
+            '</div>'
+          );
+        }).join("");
+
+        const isiCard =
+          '<section class="card no-print">' +
+            '<button type="button" class="accordion-btn" data-inv-toggle="isi" aria-expanded="' + (state.inviteOpen.isi ? "true" : "false") + '">' +
+              '<div style="min-width:0">' +
+                '<div class="t-section">2. Isi Surat & Agenda</div>' +
+                '<div id="inv-sum-isi" class="t-caption" style="margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(sums.isi) + '</div>' +
+              '</div>' +
+              '<span style="display:inline-flex;align-items:center;gap:6px;flex-shrink:0">' +
+                '<span class="t-caption c-brand" style="font-weight:700">' + (state.inviteOpen.isi ? "Tutup" : "Ubah") + '</span>' +
+                '<span class="accordion-chevron">' + svgIcon("chevronDown", 18) + '</span>' +
+              '</span>' +
+            '</button>' +
+            (state.inviteOpen.isi
+              ? '<div class="invite-form-panel" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">' +
+                  '<div class="field-row">' +
+                    '<div class="field"><label class="label" for="inv-tglAcara">Tanggal Acara</label><input id="inv-tglAcara" class="input inv-field" data-inv-key="tglAcara" type="date" value="' + esc(inv.tglAcara) + '"/></div>' +
+                    '<div class="field"><label class="label" for="inv-hari">Hari (Otomatis)</label><input id="inv-hari" class="input inv-field" data-inv-key="hari" type="text" value="' + esc(inv.hari) + '" placeholder="Selasa"/></div>' +
+                  '</div>' +
+                  '<label style="display:flex;align-items:center;gap:8px;margin:-4px 0 14px;font-size:13px;font-weight:600;color:var(--text-secondary);cursor:pointer">' +
+                    '<input id="inv-malamMode" type="checkbox"' + (inv.malamMode ? " checked" : "") + ' style="width:18px;height:18px;accent-color:var(--brand)"/>' +
+                    '<span>Tambahkan format "Malam ..." (contoh: Sabtu Malam Minggu)</span>' +
+                  '</label>' +
+                  '<div class="field-row">' +
+                    '<div class="field"><label class="label" for="inv-waktu">Waktu</label><input id="inv-waktu" class="input inv-field" data-inv-key="waktu" type="text" value="' + esc(inv.waktu) + '" placeholder="19.30 WIB (Ba\'da Isya\')"/></div>' +
+                    '<div class="field"><label class="label" for="inv-tempat">Tempat</label><input id="inv-tempat" class="input inv-field" data-inv-key="tempat" type="text" value="' + esc(inv.tempat) + '" placeholder="Rumah Bapak KASUN"/></div>' +
+                  '</div>' +
+                  '<div class="field">' +
+                    '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">' +
+                      '<span class="label">Daftar Acara / Agenda</span>' +
+                      '<button type="button" class="btn btn-secondary" style="min-height:40px;padding:6px 12px" data-action="inv-add-agenda">' + svgIcon("plus", 16) + '<span>Tambah</span></button>' +
+                    '</div>' +
+                    '<div id="inv-agenda-list">' + agendaRowsHtml + '</div>' +
+                  '</div>' +
+                  '<div class="field"><label class="label" for="inv-salamPembuka">Salam Pembuka (default)</label><input id="inv-salamPembuka" class="input inv-field" data-inv-key="salamPembuka" type="text" value="' + esc(inv.salamPembuka) + '"/></div>' +
+                  '<div class="field"><label class="label" for="inv-pembuka">Kalimat Pembuka (default)</label><input id="inv-pembuka" class="input inv-field" data-inv-key="pembuka" type="text" value="' + esc(inv.pembuka) + '"/></div>' +
+                  '<div class="field"><label class="label" for="inv-penutup">Kalimat Penutup (default)</label><textarea id="inv-penutup" class="input inv-field" data-inv-key="penutup" rows="2" style="padding:10px 14px;resize:vertical">' + esc(inv.penutup) + '</textarea></div>' +
+                  '<div class="field"><label class="label" for="inv-salamPenutup">Salam Penutup (default)</label><input id="inv-salamPenutup" class="input inv-field" data-inv-key="salamPenutup" type="text" value="' + esc(inv.salamPenutup) + '"/></div>' +
+                  '<button type="button" class="btn btn-primary" style="width:100%" data-inv-close="isi">Simpan & Tutup Bagian Isi</button>' +
+                '</div>'
+              : '') +
+          '</section>';
+
+        const footCard =
+          '<section class="card no-print">' +
+            '<button type="button" class="accordion-btn" data-inv-toggle="foot" aria-expanded="' + (state.inviteOpen.foot ? "true" : "false") + '">' +
+              '<div style="min-width:0">' +
+                '<div class="t-section">3. Foot (Diterbitkan & Tanda Tangan)</div>' +
+                '<div id="inv-sum-foot" class="t-caption" style="margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(sums.foot) + '</div>' +
+              '</div>' +
+              '<span style="display:inline-flex;align-items:center;gap:6px;flex-shrink:0">' +
+                '<span class="t-caption c-brand" style="font-weight:700">' + (state.inviteOpen.foot ? "Tutup" : "Ubah") + '</span>' +
+                '<span class="accordion-chevron">' + svgIcon("chevronDown", 18) + '</span>' +
+              '</span>' +
+            '</button>' +
+            (state.inviteOpen.foot
+              ? '<div class="invite-form-panel" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">' +
+                  '<div class="field-row">' +
+                    '<div class="field"><label class="label" for="inv-tempatTerbit">Lokasi Diterbitkan</label><input id="inv-tempatTerbit" class="input inv-field" data-inv-key="tempatTerbit" type="text" value="' + esc(inv.tempatTerbit) + '" placeholder="Pare"/></div>' +
+                    '<div class="field"><label class="label" for="inv-tglTerbit">Tanggal Diterbitkan</label><input id="inv-tglTerbit" class="input inv-field" data-inv-key="tglTerbit" type="date" value="' + esc(inv.tglTerbit) + '"/></div>' +
+                  '</div>' +
+                  '<div class="field-row">' +
+                    '<div class="field"><label class="label" for="inv-jabatan">Jabatan TTD</label><input id="inv-jabatan" class="input inv-field" data-inv-key="jabatan" type="text" value="' + esc(inv.jabatan) + '" placeholder="Ketua"/></div>' +
+                    '<div class="field"><label class="label" for="inv-namaTtd">Nama Penandatangan</label><input id="inv-namaTtd" class="input inv-field" data-inv-key="namaTtd" type="text" value="' + esc(inv.namaTtd) + '" placeholder="ASNAPUN"/></div>' +
+                  '</div>' +
+                  '<button type="button" class="btn btn-primary" style="width:100%" data-inv-close="foot">Simpan & Tutup Bagian Foot</button>' +
+                '</div>'
+              : '') +
+          '</section>';
+
+        const actionsHtml =
+          '<div class="btn-row no-print">' +
+            '<button type="button" class="btn btn-primary" data-action="inv-pdf">' + svgIcon("download", 18) + '<span>Unduh PDF</span></button>' +
+            '<button type="button" class="btn btn-secondary" data-action="print">' + svgIcon("printer", 18) + '<span>Cetak</span></button>' +
+            '<button type="button" class="btn btn-secondary" data-action="inv-share">' + svgIcon("share", 18) + '<span>Bagikan WA</span></button>' +
+          '</div>';
+
+        const previewHtml =
+          '<div class="t-caption no-print" style="margin-bottom:-6px">Pratinjau 2 undangan dalam 1 halaman A4 Landscape (geser ke samping)</div>' +
+          '<div id="invite-preview-slot">' + renderInvitePaperHTML(inv) + '</div>';
+
+        return presetsHtml + headCard + isiCard + footCard + actionsHtml + previewHtml;
+      }
+
       /* =====================================================================
          9. LEMBAR BAWAH (CATAT BARU, UBAH, HAPUS)
       ===================================================================== */
@@ -3242,6 +3892,7 @@
         if (h === "buku") return { page: "buku", year: null, tab: "catatan" };
         if (h === "rekap") return { page: "rekap", year: null, tab: "catatan" };
         if (h === "akun") return { page: "akun", year: null, tab: "catatan" };
+        if (h === "undangan") return { page: "undangan", year: null, tab: "catatan" };
         const m = h.match(/^buku-(\d{4})(?:-(laporan))?$/);
         if (m) return { page: "tahun", year: Number(m[1]), tab: m[2] ? "laporan" : "catatan" };
         return { page: "beranda", year: null, tab: "catatan" };
@@ -3251,12 +3902,23 @@
         state.route = parseHash();
         const r = state.route;
 
+        const printRule = document.getElementById("print-page-rule");
+        if (printRule) {
+          printRule.textContent = r.page === "undangan"
+            ? "@page { size: A4 landscape; margin: 10mm 11mm; }"
+            : "@page { size: A4 portrait; margin: 11mm 13mm; }";
+        }
+
         const topbar = document.getElementById("topbar");
         let leftHtml = "";
         if (r.page === "tahun") {
           leftHtml =
             '<a href="#buku" class="icon-btn" aria-label="Kembali ke Buku Kas">' + svgIcon("back", 22) + '</a>' +
             '<div style="min-width:0"><h1 class="t-title" style="margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Buku Kas ' + r.year + '</h1><div class="t-caption">Dsn. Singgahan, Ds. Pelem</div></div>';
+        } else if (r.page === "undangan") {
+          leftHtml =
+            '<a href="#beranda" class="icon-btn" aria-label="Kembali ke Beranda">' + svgIcon("back", 22) + '</a>' +
+            '<div style="min-width:0"><h1 class="t-title" style="margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Buat Undangan</h1><div class="t-caption">Format Resmi Rukun Kematian & Qurban</div></div>';
         } else {
           const subMap = { beranda: "Dsn. Singgahan, Ds. Pelem", buku: "Arsip Buku Tahunan", rekap: "Perbandingan Antar Tahun", akun: "Pengurus & Hak Akses" };
           leftHtml =
@@ -3279,6 +3941,7 @@
         else if (r.page === "tahun") main.innerHTML = renderTahunDetail(r.year, r.tab);
         else if (r.page === "rekap") main.innerHTML = renderRekap();
         else if (r.page === "akun") main.innerHTML = renderAkun();
+        else if (r.page === "undangan") main.innerHTML = renderUndangan();
 
         const navItems = [
           { id: "beranda", href: "#beranda", label: "Beranda", icon: "home" },
@@ -3286,13 +3949,13 @@
           { id: "rekap", href: "#rekap", label: "Rekap", icon: "chart" },
           { id: "akun", href: "#akun", label: "Akun", icon: "user" }
         ];
-        const activeNav = r.page === "tahun" ? "buku" : r.page;
+        const activeNav = r.page === "tahun" ? "buku" : (r.page === "undangan" ? "beranda" : r.page);
         document.getElementById("bottom-nav").innerHTML = navItems.map(function (it) {
           return '<a href="' + it.href + '" class="nav-item' + (activeNav === it.id ? " active" : "") + '"><span class="nav-pill">' + svgIcon(it.icon, 20) + '</span><span>' + it.label + '</span></a>';
         }).join("");
 
         const fab = document.getElementById("fab-catat");
-        const showFab = Boolean(state.user && state.calcs.length && !state.loading);
+        const showFab = Boolean(state.user && state.calcs.length && !state.loading && r.page !== "undangan");
         fab.hidden = !showFab;
         fab.style.display = showFab ? "inline-flex" : "none";
 
@@ -3575,6 +4238,39 @@
           return;
         }
 
+        const invPresetBtn = e.target.closest("[data-inv-preset]");
+        if (invPresetBtn) {
+          const pKey = invPresetBtn.getAttribute("data-inv-preset");
+          state.invite = clonePreset(pKey);
+          saveInviteDraft(state.invite);
+          showToast("Template " + INVITE_PRESETS[state.invite.preset].label + " dimuat.");
+          return renderApp();
+        }
+
+        const invToggleBtn = e.target.closest("[data-inv-toggle]");
+        if (invToggleBtn) {
+          const sec = invToggleBtn.getAttribute("data-inv-toggle");
+          state.inviteOpen[sec] = !state.inviteOpen[sec];
+          return renderApp();
+        }
+
+        const invCloseBtn = e.target.closest("[data-inv-close]");
+        if (invCloseBtn) {
+          const sec = invCloseBtn.getAttribute("data-inv-close");
+          state.inviteOpen[sec] = false;
+          saveInviteDraft(state.invite);
+          showToast("Bagian " + sec.toUpperCase() + " diterapkan.");
+          return renderApp();
+        }
+
+        const invRmAgBtn = e.target.closest("[data-inv-rm-agenda]");
+        if (invRmAgBtn) {
+          const idx = Number(invRmAgBtn.getAttribute("data-inv-rm-agenda"));
+          state.invite.acara.splice(idx, 1);
+          saveInviteDraft(state.invite);
+          return renderApp();
+        }
+
         const actBtn = e.target.closest("[data-action]");
         if (actBtn) {
           const act = actBtn.getAttribute("data-action");
@@ -3589,6 +4285,13 @@
             state.configOpen = !state.configOpen;
             return renderApp();
           }
+          if (act === "inv-add-agenda") {
+            state.invite.acara.push({ judul: "", catatan: "" });
+            saveInviteDraft(state.invite);
+            return renderApp();
+          }
+          if (act === "inv-pdf") return downloadInvitePDF();
+          if (act === "inv-share") return shareInviteText();
           if (act === "clear-cache") {
             try { localStorage.removeItem(CACHE_KEY); } catch (_) {}
             showToast("Cache lokal dibersihkan.");
@@ -3684,9 +4387,42 @@
         }
       });
 
+      function syncInviteLivePreview() {
+        saveInviteDraft(state.invite);
+        const slot = document.getElementById("invite-preview-slot");
+        if (slot) slot.innerHTML = renderInvitePaperHTML(state.invite);
+        const sums = renderInviteSummaries(state.invite);
+        const hEl = document.getElementById("inv-sum-head");
+        const iEl = document.getElementById("inv-sum-isi");
+        const fEl = document.getElementById("inv-sum-foot");
+        if (hEl) hEl.textContent = sums.head;
+        if (iEl) iEl.textContent = sums.isi;
+        if (fEl) fEl.textContent = sums.foot;
+      }
+
       document.addEventListener("input", function (e) {
         if (e.target.classList.contains("money-input") || e.target.classList.contains("hon-jml") || e.target.id === "cfg-awal") {
           e.target.value = formatInputRibuan(e.target.value);
+        }
+        if (e.target.classList.contains("inv-field")) {
+          const key = e.target.getAttribute("data-inv-key");
+          state.invite[key] = e.target.value;
+          if (key === "tglAcara") {
+            state.invite.hari = getHariFromYMD(e.target.value, state.invite.malamMode);
+            const hInp = document.getElementById("inv-hari");
+            if (hInp) hInp.value = state.invite.hari;
+          }
+          syncInviteLivePreview();
+        }
+        if (e.target.classList.contains("inv-ag-judul") || e.target.classList.contains("inv-ag-cat")) {
+          const row = e.target.closest(".inv-agenda-row");
+          if (row) {
+            const idx = Number(row.getAttribute("data-idx"));
+            if (!state.invite.acara[idx]) state.invite.acara[idx] = { judul: "", catatan: "" };
+            if (e.target.classList.contains("inv-ag-judul")) state.invite.acara[idx].judul = e.target.value;
+            else state.invite.acara[idx].catatan = e.target.value;
+            syncInviteLivePreview();
+          }
         }
         if (e.target.closest("#form-tx")) {
           const mode = document.getElementById("form-tx").getAttribute("data-mode");
@@ -3704,6 +4440,24 @@
       });
 
       document.addEventListener("change", function (e) {
+        if (e.target.id === "inv-malamMode") {
+          state.invite.malamMode = Boolean(e.target.checked);
+          state.invite.hari = getHariFromYMD(state.invite.tglAcara, state.invite.malamMode);
+          const hInp = document.getElementById("inv-hari");
+          if (hInp) hInp.value = state.invite.hari;
+          syncInviteLivePreview();
+        }
+        if (e.target.id === "inv-tglAcara") {
+          state.invite.tglAcara = e.target.value;
+          state.invite.hari = getHariFromYMD(e.target.value, state.invite.malamMode);
+          const hInp = document.getElementById("inv-hari");
+          if (hInp) hInp.value = state.invite.hari;
+          syncInviteLivePreview();
+        }
+        if (e.target.id === "inv-tglTerbit") {
+          state.invite.tglTerbit = e.target.value;
+          syncInviteLivePreview();
+        }
         if (e.target.id === "tx-tahun") {
           const y = Number(e.target.value);
           const tglEl = document.getElementById("tx-tgl");
