@@ -8,11 +8,22 @@
   <meta property="og:title" content="Kas Rukun Kematian — Dsn. Singgahan, Ds. Pelem" />
   <meta property="og:description" content="Pembukuan kas Rukun Kematian Dsn. Singgahan, Ds. Pelem yang transparan, rapi, dan akuntabel." />
   <meta property="og:type" content="website" />
-  <meta name="theme-color" content="#f3f5f8" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#0b0f17" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" id="meta-theme-color" content="#f3f5f8" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23102a4c'/%3E%3Cpath d='M20 18h24v28H20z' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M27 26h10M27 33h10M27 40h6' stroke='%235eead4' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("krk_theme_v1") || "auto";
+        if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+        var fs = localStorage.getItem("krk_font_scale_v1") || "normal";
+        var map = { normal: "15px", large: "17.5px", xlarge: "20px" };
+        document.documentElement.style.fontSize = map[fs] || "15px";
+        document.documentElement.setAttribute("data-font-scale", fs);
+      } catch (_) {}
+    })();
+  </script>
 
   <!-- Tipografi Modern Fintech (Plus Jakarta Sans & Poppins) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -79,8 +90,50 @@
       --nav-h: 68px;
     }
 
+    :root[data-theme="dark"] {
+      --bg: #0b0f17;
+      --surface: #131924;
+      --surface-elevated: #18202e;
+      --surface-2: #1c2433;
+      --surface-3: #252f42;
+
+      --text: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --text-faint: #64748b;
+
+      --border: #232c3d;
+      --border-subtle: #1c2433;
+      --border-strong: #334155;
+
+      --brand: #5b9cf5;
+      --brand-2: #3b7dd8;
+      --brand-fg: #08111e;
+      --brand-soft: rgba(91, 156, 245, 0.14);
+
+      --in: #34d399;
+      --in-bg: rgba(52, 211, 153, 0.13);
+      --in-border: rgba(52, 211, 153, 0.25);
+
+      --out: #f87171;
+      --out-bg: rgba(248, 113, 113, 0.13);
+      --out-border: rgba(248, 113, 113, 0.25);
+
+      --warn: #fbbf24;
+      --warn-bg: rgba(251, 191, 36, 0.13);
+      --warn-border: rgba(251, 191, 36, 0.25);
+
+      --memorial: #93c5fd;
+      --memorial-bg: rgba(147, 197, 253, 0.12);
+
+      --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-card: 0 4px 14px rgba(0, 0, 0, 0.35);
+      --shadow-hero: 0 14px 34px rgba(0, 0, 0, 0.55);
+      --shadow-fab: 0 10px 26px rgba(0, 0, 0, 0.65);
+    }
+
     @media (prefers-color-scheme: dark) {
-      :root {
+      :root:not([data-theme="light"]) {
         --bg: #0b0f17;
         --surface: #131924;
         --surface-elevated: #18202e;
@@ -131,6 +184,8 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    [hidden] { display: none !important; }
+
     html {
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       font-size: 15px;
@@ -166,38 +221,38 @@
       outline-offset: 2px;
     }
 
-    /* Hierarki teks yang tegas */
+    /* Hierarki teks yang tegas & responsif terhadap ukuran huruf */
     .t-hero {
-      font-size: clamp(1.85rem, 6.8vw, 2.25rem);
+      font-size: clamp(1.75rem, 6.4vw, 2.2rem);
       font-weight: 800;
       line-height: 1.12;
       letter-spacing: -0.03em;
     }
     .t-title {
-      font-size: 16px;
+      font-size: 1.07rem;
       font-weight: 700;
       line-height: 1.3;
       letter-spacing: -0.015em;
     }
     .t-section {
-      font-size: 14.5px;
+      font-size: 0.98rem;
       font-weight: 700;
       line-height: 1.3;
       letter-spacing: -0.01em;
     }
     .t-body {
-      font-size: 14px;
+      font-size: 0.94rem;
       font-weight: 500;
       line-height: 1.45;
     }
     .t-caption {
-      font-size: 12px;
+      font-size: 0.84rem;
       font-weight: 500;
       line-height: 1.35;
       color: var(--text-muted);
     }
     .t-micro {
-      font-size: 11px;
+      font-size: 0.75rem;
       font-weight: 600;
       letter-spacing: 0.01em;
     }
@@ -545,7 +600,7 @@
       min-height: var(--touch-min);
       padding: 8px 10px;
       border-radius: 12px;
-      font-size: 13px;
+      font-size: 0.9rem;
       font-weight: 700;
       color: var(--text-muted);
       display: flex;
@@ -604,10 +659,11 @@
     .kpi-icon.memorial { background: var(--memorial-bg); color: var(--memorial); }
 
     .kpi-val {
-      font-size: 18px;
+      font-size: 1.18rem;
       font-weight: 700;
       line-height: 1.2;
       color: var(--text);
+      word-break: break-word;
     }
 
     .c-in { color: var(--in) !important; }
@@ -615,14 +671,14 @@
     .c-brand { color: var(--brand) !important; }
     .c-warn { color: var(--warn) !important; }
 
-    /* Baris Ringkasan Akuntansi */
+    /* Baris Ringkasan Akuntansi & Accordion */
     .kv-list { display: flex; flex-direction: column; gap: 10px; }
     .kv-row {
       display: flex;
       align-items: baseline;
       justify-content: space-between;
       gap: 12px;
-      font-size: 13.5px;
+      font-size: 0.93rem;
     }
     .kv-divider {
       border: none;
@@ -631,8 +687,62 @@
     }
     .kv-total {
       font-weight: 800;
-      font-size: 15px;
+      font-size: 1.02rem;
       padding-top: 2px;
+    }
+
+    .accordion-btn {
+      width: 100%;
+      min-height: var(--touch-min);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+      color: var(--text);
+    }
+
+    .accordion-chevron {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      color: var(--text-secondary);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: transform 0.2s ease, background-color 0.15s ease;
+    }
+
+    .accordion-btn[aria-expanded="true"] .accordion-chevron {
+      transform: rotate(180deg);
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+
+    .setting-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .setting-row:first-child { padding-top: 2px; }
+    .setting-row:last-child { border-bottom: none; padding-bottom: 2px; }
+
+    .setting-inline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .setting-row .seg-btn {
+      font-size: clamp(12.5px, 0.84rem, 15px);
+      white-space: normal;
+      text-align: center;
+      line-height: 1.2;
+      padding: 8px 6px;
     }
 
     /* =====================================================================
@@ -734,7 +844,7 @@
     }
 
     .tx-title {
-      font-size: 14px;
+      font-size: 0.96rem;
       font-weight: 700;
       color: var(--text);
       line-height: 1.3;
@@ -742,7 +852,7 @@
     }
 
     .tx-meta {
-      font-size: 12px;
+      font-size: 0.84rem;
       font-weight: 500;
       color: var(--text-muted);
       margin-top: 2px;
@@ -763,13 +873,13 @@
       display: flex;
       flex-direction: column;
       align-items: flex-end;
-      font-size: 14.5px;
+      font-size: 0.98rem;
       font-weight: 700;
       line-height: 1.25;
     }
 
     .tx-sisa {
-      font-size: 12px;
+      font-size: 0.82rem;
       font-weight: 600;
       color: var(--text-muted);
       margin-top: 2px;
@@ -1030,6 +1140,8 @@
       transition: transform 0.14s ease;
     }
 
+    .fab[hidden] { display: none !important; }
+
     .fab:active { transform: scale(0.95); }
 
     /* =====================================================================
@@ -1130,25 +1242,46 @@
     .data-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 13px;
+      font-size: 0.96rem;
       white-space: nowrap;
     }
 
     .data-table th, .data-table td {
-      padding: 11px 10px;
+      padding: 13px 12px;
       text-align: left;
       border-bottom: 1px solid var(--border);
     }
 
+    .data-table tbody tr:nth-child(even) {
+      background: color-mix(in srgb, var(--surface-2) 45%, transparent);
+    }
+
+    .data-table th:first-child,
+    .data-table td:first-child {
+      position: sticky;
+      left: 0;
+      background: var(--surface);
+      z-index: 1;
+      border-right: 1px solid var(--border-subtle);
+    }
+
+    .data-table tbody tr:nth-child(even) td:first-child {
+      background: color-mix(in srgb, var(--surface) 55%, var(--surface-2));
+    }
+
     .data-table th {
       font-weight: 700;
-      color: var(--text-muted);
-      font-size: 11.5px;
+      color: var(--text-secondary);
+      font-size: 0.86rem;
     }
 
     .data-table th.r, .data-table td.r { text-align: right; }
 
-    .report-scroll { overflow-x: auto; padding: 2px; }
+    .report-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 2px;
+    }
 
     .report-paper {
       background: #ffffff;
@@ -1156,20 +1289,20 @@
       font-family: 'Poppins', 'Plus Jakarta Sans', sans-serif;
       font-weight: 500;
       border: 1px solid #cbd5e1;
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 22px 18px;
-      min-width: 600px;
+      min-width: 720px;
       box-shadow: var(--shadow-card);
     }
 
     .report-heading {
       text-align: center;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }
 
     .report-heading h2 {
       margin: 0;
-      font-size: 14px;
+      font-size: 1.06rem;
       font-weight: 700;
       letter-spacing: 0.01em;
       line-height: 1.4;
@@ -1177,20 +1310,20 @@
 
     .report-heading p {
       margin: 4px 0 0;
-      font-size: 11.5px;
+      font-size: 0.88rem;
       font-weight: 700;
     }
 
     .report-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 11.5px;
+      font-size: 0.92rem;
       font-variant-numeric: tabular-nums;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }
 
     .report-table th, .report-table td {
-      padding: 5px 7px;
+      padding: 9px 10px;
       border: 1px solid #1e293b;
       text-align: left;
       vertical-align: middle;
@@ -1199,7 +1332,7 @@
     .report-table thead th {
       font-weight: 700;
       text-align: center;
-      padding: 7px 6px;
+      padding: 10px 8px;
       background: #ffffff;
       color: #111827;
     }
@@ -1207,7 +1340,7 @@
     .report-table .r {
       text-align: right;
       white-space: nowrap;
-      font-size: 12px;
+      font-size: 0.95rem;
       font-weight: 500;
     }
     .report-table .sisa-col {
@@ -1217,8 +1350,8 @@
 
     .report-table tr.total-row td {
       font-weight: 700;
-      font-size: 12.2px;
-      padding: 7px 7px;
+      font-size: 0.97rem;
+      padding: 10px;
     }
 
     .report-sign {
@@ -1226,7 +1359,7 @@
       grid-template-columns: 1fr 1fr;
       gap: 20px;
       margin-top: 18px;
-      font-size: 12px;
+      font-size: 0.92rem;
       font-weight: 500;
       text-align: center;
     }
@@ -1319,6 +1452,8 @@
       const DEMO_USER_KEY = "krk_demo_user_v1";
       const TOKEN_KEY = "krk_id_token_v1";
       const HIDE_BAL_KEY = "krk_hide_bal_v1";
+      const THEME_KEY = "krk_theme_v1";
+      const FONT_SCALE_KEY = "krk_font_scale_v1";
 
       // Hapus sisa data simulasi/cache lama agar hanya memuat data asli Apps Script
       try {
@@ -1364,16 +1499,23 @@
         return rupiah(n, denganMinus);
       }
 
-      function rupiahRingkas(n) {
-        const num = Number(n) || 0;
-        const abs = Math.abs(num);
-        const sign = num < 0 ? "-" : "";
-        if (abs >= 1000000) {
-          const jt = (abs / 1000000).toFixed(abs % 1000000 === 0 ? 0 : 1).replace(".", ",");
-          return sign + jt + " jt";
+      function applyAppearancePreferences(themePref, fontScalePref) {
+        const t = (themePref === "light" || themePref === "dark") ? themePref : "auto";
+        const fs = (fontScalePref === "large" || fontScalePref === "xlarge") ? fontScalePref : "normal";
+        const root = document.documentElement;
+        if (t === "auto") root.removeAttribute("data-theme");
+        else root.setAttribute("data-theme", t);
+
+        const sizeMap = { normal: "15px", large: "17.5px", xlarge: "20px" };
+        root.style.fontSize = sizeMap[fs] || "15px";
+        root.setAttribute("data-font-scale", fs);
+
+        const metaTheme = document.getElementById("meta-theme-color");
+        if (metaTheme) {
+          const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+          const isDark = t === "dark" || (t === "auto" && prefersDark);
+          metaTheme.setAttribute("content", isDark ? "#0b0f17" : "#f3f5f8");
         }
-        if (abs >= 1000) return sign + Math.round(abs / 1000) + " rb";
-        return sign + abs;
       }
 
       function parseNominal(str) {
@@ -1426,7 +1568,8 @@
           wallet: '<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M16 12h4"/>',
           fileText: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
           heartHand: '<path d="M12 21s-7-4.5-9-9a5.2 5.2 0 0 1 9-4.7A5.2 5.2 0 0 1 21 12c-2 4.5-9 9-9 9z"/>',
-          shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>'
+          shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+          chevronDown: '<polyline points="6 9 12 15 18 9"/>'
         };
         return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (icons[name] || '') + '</svg>';
       }
@@ -1693,6 +1836,8 @@
         error: "",
         staleCache: false,
         hideBalance: localStorage.getItem(HIDE_BAL_KEY) === "1",
+        theme: localStorage.getItem(THEME_KEY) || "auto",
+        fontScale: localStorage.getItem(FONT_SCALE_KEY) || "normal",
         data: { years: [], tx: [] },
         calcs: [],
         user: null,
@@ -1705,9 +1850,11 @@
         filterMonth: "all",
         searchQuery: "",
         confirmOpenYear: false,
+        configOpen: false,
         saving: false,
         route: { page: "beranda", year: null, tab: "catatan" }
       };
+      applyAppearancePreferences(state.theme, state.fontScale);
 
       function computeAll(data) {
         const sortedYears = (data.years || []).slice().sort(function (a, b) { return a.tahun - b.tahun; });
@@ -1831,7 +1978,7 @@
         );
         if (pts.length <= 1) return '<div class="empty-state">' + emptyIllustrationSVG() + 'Belum ada pergerakan saldo.</div>';
 
-        const W = 400, H = 175, padL = 44, padR = 14, padT = 14, padB = 22;
+        const W = 420, H = 175, padL = 78, padR = 12, padT = 14, padB = 22;
         const innerW = W - padL - padR, innerH = H - padT - padB;
         const vals = pts.map(function (p) { return p.val; });
         const minV = Math.min.apply(null, vals), maxV = Math.max.apply(null, vals);
@@ -1856,7 +2003,7 @@
           const gv = yMin + (yRange * g) / 2;
           const gy = padT + innerH - (g / 2) * innerH;
           gridSvg += '<line x1="' + padL + '" y1="' + gy.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + gy.toFixed(1) + '" stroke="var(--border)" stroke-dasharray="3 3"/>';
-          gridSvg += '<text x="' + (padL - 7) + '" y="' + (gy + 3.5).toFixed(1) + '" text-anchor="end" font-size="9.5" font-weight="600" fill="var(--text-muted)">' + esc(rupiahRingkas(gv)) + '</text>';
+          gridSvg += '<text x="' + (padL - 6) + '" y="' + (gy + 3.5).toFixed(1) + '" text-anchor="end" font-size="8.5" font-weight="600" fill="var(--text-muted)">' + esc(rupiah(gv)) + '</text>';
         }
 
         const dotsSvg = coords.map(function (c, idx) {
@@ -1884,7 +2031,7 @@
 
       function renderChartMonthlyStacked(arr, mode) {
         const isIn = mode === "in";
-        const W = 400, H = 165, padL = 42, padR = 8, padT = 12, padB = 22;
+        const W = 420, H = 165, padL = 78, padR = 8, padT = 12, padB = 22;
         const innerW = W - padL - padR, innerH = H - padT - padB;
         const maxVal = Math.max(100000, Math.max.apply(null, arr.map(function (m) { return m.total; })));
         const colW = innerW / 12, barW = Math.min(18, colW * 0.58);
@@ -1894,7 +2041,7 @@
         for (let g = 0; g <= 2; g++) {
           const gv = (maxVal * g) / 2, gy = padT + innerH - (g / 2) * innerH;
           gridSvg += '<line x1="' + padL + '" y1="' + gy.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + gy.toFixed(1) + '" stroke="var(--border)" stroke-dasharray="3 3"/>';
-          gridSvg += '<text x="' + (padL - 6) + '" y="' + (gy + 3).toFixed(1) + '" text-anchor="end" font-size="9" font-weight="600" fill="var(--text-muted)">' + esc(rupiahRingkas(gv)) + '</text>';
+          gridSvg += '<text x="' + (padL - 6) + '" y="' + (gy + 3).toFixed(1) + '" text-anchor="end" font-size="8.5" font-weight="600" fill="var(--text-muted)">' + esc(rupiah(gv)) + '</text>';
         }
 
         let barsSvg = "";
@@ -1904,7 +2051,7 @@
           const hA = (a / maxVal) * innerH, hB = (b / maxVal) * innerH;
           const yA = padT + innerH - hA, yB = yA - hB;
           const cA = isIn ? "var(--in)" : "var(--out)", cB = isIn ? "var(--brand)" : "#e08d3c";
-          const lbl = BULAN_NAMA[i] + (isIn ? " · Iuran " + rupiahRingkas(a) + " + Lain " + rupiahRingkas(b) : " · Santunan " + rupiahRingkas(a) + " + Belanja " + rupiahRingkas(b));
+          const lbl = BULAN_NAMA[i] + (isIn ? " · Iuran " + rupiah(a) + " + Lain " + rupiah(b) : " · Santunan " + rupiah(a) + " + Belanja " + rupiah(b));
 
           barsSvg += '<g class="chart-pt" data-tip-id="' + tipId + '" data-label="' + esc(lbl) + '" data-val="' + esc(rupiah(m.total)) + '" tabindex="0" role="button">';
           if (hA > 0.5) barsSvg += '<rect x="' + x.toFixed(1) + '" y="' + yA.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + hA.toFixed(1) + '" rx="3" fill="' + cA + '"/>';
@@ -1922,7 +2069,7 @@
 
       function renderChartIuranPerCase(yc) {
         if (!yc.cases.length) return '<div class="empty-state">Belum ada catatan warga meninggal di tahun ini.</div>';
-        const W = 400, H = 175, padL = 42, padR = 10, padT = 18, padB = 24;
+        const W = 420, H = 175, padL = 78, padR = 10, padT = 18, padB = 24;
         const innerW = W - padL - padR, innerH = H - padT - padB;
         const maxVal = Math.max(SANTUNAN * 1.35, Math.max.apply(null, yc.cases.map(function (c) { return c.masuk; })));
         const colW = innerW / yc.cases.length, barW = Math.max(6, Math.min(20, colW * 0.65));
@@ -1932,7 +2079,7 @@
         for (let g = 0; g <= 2; g++) {
           const gv = (maxVal * g) / 2, gy = padT + innerH - (g / 2) * innerH;
           gridSvg += '<line x1="' + padL + '" y1="' + gy.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + gy.toFixed(1) + '" stroke="var(--border)" stroke-dasharray="3 3"/>';
-          gridSvg += '<text x="' + (padL - 5) + '" y="' + (gy + 3).toFixed(1) + '" text-anchor="end" font-size="9" font-weight="600" fill="var(--text-muted)">' + esc(rupiahRingkas(gv)) + '</text>';
+          gridSvg += '<text x="' + (padL - 5) + '" y="' + (gy + 3).toFixed(1) + '" text-anchor="end" font-size="8.5" font-weight="600" fill="var(--text-muted)">' + esc(rupiah(gv)) + '</text>';
         }
 
         let barsSvg = "";
@@ -1954,7 +2101,7 @@
 
         const refLine =
           '<line x1="' + padL + '" y1="' + refY.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + refY.toFixed(1) + '" stroke="var(--text)" stroke-width="1.3" stroke-dasharray="4 3" opacity="0.75"/>' +
-          '<text x="' + (W - padR) + '" y="' + (refY - 5).toFixed(1) + '" text-anchor="end" font-size="9" font-weight="700" fill="var(--text)">Patokan santunan ' + esc(rupiahRingkas(SANTUNAN)) + '</text>';
+          '<text x="' + (W - padR) + '" y="' + (refY - 5).toFixed(1) + '" text-anchor="end" font-size="9" font-weight="700" fill="var(--text)">Patokan santunan ' + esc(rupiah(SANTUNAN)) + '</text>';
 
         const lastC = yc.cases[yc.cases.length - 1];
         return (
@@ -1965,7 +2112,7 @@
 
       function renderChartRekap(calcs) {
         if (!calcs.length) return "";
-        const W = 400, H = 165, padL = 44, padR = 12, padT = 14, padB = 24;
+        const W = 420, H = 165, padL = 78, padR = 12, padT = 14, padB = 24;
         const innerW = W - padL - padR, innerH = H - padT - padB;
         const maxVal = Math.max(1000000, Math.max.apply(null, calcs.map(function (c) { return Math.max(c.totalMasuk, c.totalKeluar); })));
         const grpW = innerW / calcs.length, barW = Math.min(28, grpW * 0.32);
@@ -1974,7 +2121,7 @@
         for (let g = 0; g <= 2; g++) {
           const gv = (maxVal * g) / 2, gy = padT + innerH - (g / 2) * innerH;
           gridSvg += '<line x1="' + padL + '" y1="' + gy.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + gy.toFixed(1) + '" stroke="var(--border)" stroke-dasharray="3 3"/>';
-          gridSvg += '<text x="' + (padL - 6) + '" y="' + (gy + 3).toFixed(1) + '" text-anchor="end" font-size="9.5" font-weight="600" fill="var(--text-muted)">' + esc(rupiahRingkas(gv)) + '</text>';
+          gridSvg += '<text x="' + (padL - 6) + '" y="' + (gy + 3).toFixed(1) + '" text-anchor="end" font-size="8.5" font-weight="600" fill="var(--text-muted)">' + esc(rupiah(gv)) + '</text>';
         }
 
         let barsSvg = "";
@@ -1983,7 +2130,7 @@
           const hIn = (c.totalMasuk / maxVal) * innerH, hOut = (c.totalKeluar / maxVal) * innerH;
           const xIn = cx - barW - 3, xOut = cx + 3;
           const net = c.totalMasuk - c.totalKeluar;
-          barsSvg += '<g class="chart-pt" data-tip-id="rekap-tip" data-label="' + esc("Tahun " + c.tahun + " · Masuk " + rupiahRingkas(c.totalMasuk) + " · Keluar " + rupiahRingkas(c.totalKeluar)) + '" data-val="' + esc((net >= 0 ? "+" : "") + rupiah(net)) + '">';
+          barsSvg += '<g class="chart-pt" data-tip-id="rekap-tip" data-label="' + esc("Tahun " + c.tahun + " · Masuk " + rupiah(c.totalMasuk) + " · Keluar " + rupiah(c.totalKeluar)) + '" data-val="' + esc((net >= 0 ? "+" : "") + rupiah(net)) + '">';
           barsSvg += '<rect x="' + xIn.toFixed(1) + '" y="' + (padT + innerH - hIn).toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + Math.max(3, hIn).toFixed(1) + '" rx="4" fill="var(--in)"/>';
           barsSvg += '<rect x="' + xOut.toFixed(1) + '" y="' + (padT + innerH - hOut).toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + Math.max(3, hOut).toFixed(1) + '" rx="4" fill="var(--out)"/>';
           barsSvg += '<text x="' + cx.toFixed(1) + '" y="' + (H - 5) + '" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">' + c.tahun + '</text>';
@@ -2364,7 +2511,7 @@
             '<div class="kpi-card">' +
               '<div class="kpi-head"><span class="t-caption">Warga meninggal</span><span class="kpi-icon memorial">' + svgIcon("heartHand", 17) + '</span></div>' +
               '<div class="kpi-val num">' + yc.jumlahMeninggal + ' warga</div>' +
-              '<div class="t-caption">Santunan ' + esc(rupiahRingkas(yc.santunanTotal)) + '</div>' +
+              '<div class="t-caption">Santunan ' + esc(rupiahMask(yc.santunanTotal)) + '</div>' +
             '</div>' +
           '</div>';
 
@@ -2519,24 +2666,24 @@
           return renderStatusBanner() + '<div class="card empty-state">' + emptyIllustrationSVG() + 'Buku kas tahun ' + esc(tahun) + ' tidak ditemukan.<div style="margin-top:12px"><a href="#buku" class="btn btn-secondary">Kembali ke Buku Kas</a></div></div>';
         }
 
+        const summaryHtml =
+          '<div class="kpi-grid no-print">' +
+            '<div class="kpi-card"><div class="kpi-head"><span class="t-caption">Saldo buku kas</span><span class="kpi-icon brand">' + svgIcon("wallet", 16) + '</span></div><div class="kpi-val num c-brand">' + esc(rupiahMask(yc.saldoBukuKas)) + '</div><div class="t-caption">Sisa dibawa ' + esc(rupiahMask(yc.sisaDibawa)) + '</div></div>' +
+            '<div class="kpi-card"><div class="kpi-head"><span class="t-caption">Arus kas ' + yc.tahun + '</span><span class="kpi-icon in">' + svgIcon("heartHand", 16) + '</span></div><div class="kpi-val num" style="font-size:0.96rem;display:flex;flex-direction:column;gap:2px"><span class="c-in">+' + esc(rupiahMask(yc.totalMasuk)) + '</span><span class="c-out">-' + esc(rupiahMask(yc.totalKeluar)) + '</span></div><div class="t-caption">' + yc.jumlahMeninggal + ' warga meninggal</div></div>' +
+          '</div>';
+
         const segHtml =
           '<div class="segmented no-print" role="tablist" aria-label="Tampilan buku tahun ' + yc.tahun + '">' +
             '<a href="#buku-' + yc.tahun + '" class="seg-btn' + (tab === "catatan" ? " active" : "") + '">Catatan</a>' +
             '<a href="#buku-' + yc.tahun + '-laporan" class="seg-btn' + (tab === "laporan" ? " active" : "") + '">Laporan & Cetak</a>' +
           '</div>';
 
-        const summaryHtml =
-          '<div class="kpi-grid no-print">' +
-            '<div class="kpi-card"><div class="kpi-head"><span class="t-caption">Saldo buku kas</span><span class="kpi-icon brand">' + svgIcon("wallet", 16) + '</span></div><div class="kpi-val num c-brand">' + esc(rupiahMask(yc.saldoBukuKas)) + '</div><div class="t-caption">Sisa dibawa ' + esc(rupiahMask(yc.sisaDibawa)) + '</div></div>' +
-            '<div class="kpi-card"><div class="kpi-head"><span class="t-caption">Arus kas ' + yc.tahun + '</span><span class="kpi-icon in">' + svgIcon("heartHand", 16) + '</span></div><div class="kpi-val num" style="font-size:14.5px"><span class="c-in">+' + esc(rupiahRingkas(yc.totalMasuk)) + '</span> · <span class="c-out">-' + esc(rupiahRingkas(yc.totalKeluar)) + '</span></div><div class="t-caption">' + yc.jumlahMeninggal + ' warga meninggal</div></div>' +
-          '</div>';
-
         const manageBookHtml = state.user
           ? '<div class="no-print" style="margin-top:4px"><button type="button" class="btn btn-secondary" style="width:100%" data-manage-book="' + yc.tahun + '">' + svgIcon("pencil", 17) + '<span>Edit / Hapus Buku Tahun ' + yc.tahun + '</span></button></div>'
           : '';
 
-        if (tab === "laporan") return renderStatusBanner() + segHtml + summaryHtml + renderLaporanTab(yc) + manageBookHtml;
-        return renderStatusBanner() + segHtml + summaryHtml + renderCatatanTab(yc) + manageBookHtml;
+        if (tab === "laporan") return renderStatusBanner() + summaryHtml + segHtml + renderLaporanTab(yc) + manageBookHtml;
+        return renderStatusBanner() + summaryHtml + segHtml + renderCatatanTab(yc) + manageBookHtml;
       }
 
       function renderCatatanTab(yc) {
@@ -2611,6 +2758,10 @@
         const cfg = yc.config;
         let editorHtml = "";
         if (state.user) {
+          const isOpen = Boolean(state.configOpen);
+          const honorCount = (cfg.honor && cfg.honor.length) ? cfg.honor.length : 0;
+          const summaryTxt = (cfg.ketua || "Ketua belum diisi") + " · " + (cfg.bendahara || "Bendahara belum diisi") + " · " + honorCount + " honor";
+
           const honorInputs = (cfg.honor && cfg.honor.length ? cfg.honor : []).map(function (h, idx) {
             return (
               '<div class="honor-edit-row" style="display:flex;gap:8px;align-items:center;margin-bottom:8px">' +
@@ -2623,29 +2774,40 @@
 
           editorHtml =
             '<section class="card no-print">' +
-              '<div class="card-head"><h2 class="t-section" style="margin:0">Data laporan ' + yc.tahun + '</h2><span class="t-caption">Pengesahan & honor</span></div>' +
-              '<form id="form-config" data-year="' + yc.tahun + '">' +
-                '<div class="field-row">' +
-                  '<div class="field"><label class="label" for="cfg-ketua">Nama Ketua</label><input id="cfg-ketua" class="input" type="text" value="' + esc(cfg.ketua) + '" placeholder="ASNAPUN"/></div>' +
-                  '<div class="field"><label class="label" for="cfg-bendahara">Nama Bendahara</label><input id="cfg-bendahara" class="input" type="text" value="' + esc(cfg.bendahara) + '" placeholder="MAHMUDI"/></div>' +
+              '<button type="button" class="accordion-btn" data-action="toggle-config" aria-expanded="' + (isOpen ? "true" : "false") + '" aria-controls="config-panel-' + yc.tahun + '">' +
+                '<div style="min-width:0">' +
+                  '<div class="t-section">Data laporan ' + yc.tahun + '</div>' +
+                  '<div class="t-caption" style="margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(summaryTxt) + '</div>' +
                 '</div>' +
-                '<div class="field-row">' +
-                  '<div class="field"><label class="label" for="cfg-tempat">Tempat Laporan</label><input id="cfg-tempat" class="input" type="text" value="' + esc(cfg.tempat) + '" placeholder="Pelem"/></div>' +
-                  '<div class="field"><label class="label" for="cfg-tgl">Tanggal Laporan</label><input id="cfg-tgl" class="input" type="date" value="' + esc(cfg.tglLap) + '"/></div>' +
-                '</div>' +
-                '<div class="field">' +
-                  '<label class="label" for="cfg-awal">Saldo awal manual (opsional, kosongkan untuk otomatis dari sisa tahun lalu)</label>' +
-                  '<input id="cfg-awal" class="input num" type="text" inputmode="numeric" value="' + esc(yc.hasManualAwal ? formatInputRibuan(yc.saldoAwal) : "") + '" placeholder="Otomatis: ' + esc(rupiah(yc.saldoAwal)) + '"/>' +
-                '</div>' +
-                '<div class="field">' +
-                  '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">' +
-                    '<span class="label">Honor Petugas</span>' +
-                    '<button type="button" class="btn btn-secondary" style="min-height:40px;padding:6px 12px" data-action="add-honor">' + svgIcon("plus", 16) + '<span>Tambah</span></button>' +
-                  '</div>' +
-                  '<div id="honor-list-editor">' + honorInputs + '</div>' +
-                '</div>' +
-                '<button type="submit" class="btn btn-primary" style="width:100%"' + (state.saving ? ' disabled' : '') + '>' + (state.saving ? "Menyimpan..." : "Simpan data laporan") + '</button>' +
-              '</form>' +
+                '<span style="display:inline-flex;align-items:center;gap:6px;flex-shrink:0">' +
+                  '<span class="t-caption c-brand" style="font-weight:700">' + (isOpen ? "Tutup" : "Ubah") + '</span>' +
+                  '<span class="accordion-chevron">' + svgIcon("chevronDown", 18) + '</span>' +
+                '</span>' +
+              '</button>' +
+              (isOpen
+                ? '<form id="form-config" data-year="' + yc.tahun + '" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">' +
+                    '<div class="field-row">' +
+                      '<div class="field"><label class="label" for="cfg-ketua">Nama Ketua</label><input id="cfg-ketua" class="input" type="text" value="' + esc(cfg.ketua) + '" placeholder="ASNAPUN"/></div>' +
+                      '<div class="field"><label class="label" for="cfg-bendahara">Nama Bendahara</label><input id="cfg-bendahara" class="input" type="text" value="' + esc(cfg.bendahara) + '" placeholder="MAHMUDI"/></div>' +
+                    '</div>' +
+                    '<div class="field-row">' +
+                      '<div class="field"><label class="label" for="cfg-tempat">Tempat Laporan</label><input id="cfg-tempat" class="input" type="text" value="' + esc(cfg.tempat) + '" placeholder="Pelem"/></div>' +
+                      '<div class="field"><label class="label" for="cfg-tgl">Tanggal Laporan</label><input id="cfg-tgl" class="input" type="date" value="' + esc(cfg.tglLap) + '"/></div>' +
+                    '</div>' +
+                    '<div class="field">' +
+                      '<label class="label" for="cfg-awal">Saldo awal manual (opsional, kosongkan untuk otomatis dari sisa tahun lalu)</label>' +
+                      '<input id="cfg-awal" class="input num" type="text" inputmode="numeric" value="' + esc(yc.hasManualAwal ? formatInputRibuan(yc.saldoAwal) : "") + '" placeholder="Otomatis: ' + esc(rupiah(yc.saldoAwal)) + '"/>' +
+                    '</div>' +
+                    '<div class="field">' +
+                      '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">' +
+                        '<span class="label">Honor Petugas</span>' +
+                        '<button type="button" class="btn btn-secondary" style="min-height:40px;padding:6px 12px" data-action="add-honor">' + svgIcon("plus", 16) + '<span>Tambah</span></button>' +
+                      '</div>' +
+                      '<div id="honor-list-editor">' + honorInputs + '</div>' +
+                    '</div>' +
+                    '<button type="submit" class="btn btn-primary" style="width:100%"' + (state.saving ? ' disabled' : '') + '>' + (state.saving ? "Menyimpan..." : "Simpan data laporan") + '</button>' +
+                  '</form>'
+                : '') +
             '</section>';
         }
 
@@ -2686,6 +2848,7 @@
           : '<p style="font-size:11.5px;color:#6b7280;font-style:italic;margin:8px 0 14px">Daftar honor petugas belum diisi.</p>';
 
         const paperHtml =
+          '<div class="t-caption no-print" style="margin-bottom:-6px">Geser tabel ke samping untuk membaca seluruh kolom laporan</div>' +
           '<div class="report-scroll">' +
             '<article class="report-paper">' +
               '<div class="report-heading">' +
@@ -2851,7 +3014,40 @@
             '</section>';
         }
 
-        return renderStatusBanner() + authCard + profileCard + usersCard;
+        const settingsCard =
+          '<section class="card">' +
+            '<div class="card-head"><h2 class="t-section" style="margin:0">Pengaturan Aplikasi</h2><span class="t-caption">Tampilan & kenyamanan</span></div>' +
+            '<div class="setting-row">' +
+              '<div><div class="t-body" style="font-weight:700">Tema Tampilan</div><div class="t-caption">Pilih mode terang, gelap, atau ikuti perangkat</div></div>' +
+              '<div class="segmented" role="group" aria-label="Pilih tema tampilan">' +
+                '<button type="button" class="seg-btn' + (state.theme === "auto" ? " active" : "") + '" data-set-theme="auto">Otomatis</button>' +
+                '<button type="button" class="seg-btn' + (state.theme === "light" ? " active" : "") + '" data-set-theme="light">Terang</button>' +
+                '<button type="button" class="seg-btn' + (state.theme === "dark" ? " active" : "") + '" data-set-theme="dark">Gelap</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="setting-row">' +
+              '<div><div class="t-body" style="font-weight:700">Ukuran Teks & Tabel</div><div class="t-caption">Perbesar tulisan agar nyaman dibaca di layar HP</div></div>' +
+              '<div class="segmented" role="group" aria-label="Pilih ukuran teks">' +
+                '<button type="button" class="seg-btn' + (state.fontScale === "normal" ? " active" : "") + '" data-set-font="normal">Normal</button>' +
+                '<button type="button" class="seg-btn' + (state.fontScale === "large" ? " active" : "") + '" data-set-font="large">Besar</button>' +
+                '<button type="button" class="seg-btn' + (state.fontScale === "xlarge" ? " active" : "") + '" data-set-font="xlarge">Ekstra Besar</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="setting-row">' +
+              '<div class="setting-inline">' +
+                '<div><div class="t-body" style="font-weight:700">Sembunyikan Nominal Saldo</div><div class="t-caption">Sensor angka saldo saat dibuka di tempat umum</div></div>' +
+                '<button type="button" class="btn ' + (state.hideBalance ? "btn-primary" : "btn-secondary") + '" style="min-width:112px" data-action="toggle-bal">' + (state.hideBalance ? "Disembunyikan" : "Tampilkan") + '</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="setting-row">' +
+              '<div class="btn-row">' +
+                '<button type="button" class="btn btn-secondary" data-action="reload-data">Muat ulang data</button>' +
+                '<button type="button" class="btn btn-secondary" data-action="clear-cache">Hapus cache lokal</button>' +
+              '</div>' +
+            '</div>' +
+          '</section>';
+
+        return renderStatusBanner() + authCard + profileCard + usersCard + settingsCard;
       }
 
       /* =====================================================================
@@ -2875,6 +3071,7 @@
       }
 
       function openTxActionSheet(txId) {
+        if (!state.user) return;
         const tx = state.data.tx.find(function (t) { return t.id === txId; });
         if (!tx) return;
         const amt = tx.jenis === "out" ? rupiah(tx.keluar) : rupiah(tx.masuk);
@@ -2891,6 +3088,7 @@
       }
 
       function openManageBookSheet(tahun) {
+        if (!state.user) return;
         const yc = getYearCalc(tahun);
         if (!yc) return;
         const cfg = yc.config;
@@ -2922,6 +3120,7 @@
       }
 
       function openTxFormSheet(editTx) {
+        if (!state.user) return;
         const isEdit = Boolean(editTx);
         const curCalYear = new Date().getFullYear();
         const defYear = isEdit ? editTx.tahun : (state.route.year || state.selectedYear || getDefaultYear());
@@ -3093,7 +3292,9 @@
         }).join("");
 
         const fab = document.getElementById("fab-catat");
-        fab.hidden = !(state.user && state.calcs.length && !state.loading);
+        const showFab = Boolean(state.user && state.calcs.length && !state.loading);
+        fab.hidden = !showFab;
+        fab.style.display = showFab ? "inline-flex" : "none";
 
         if (r.page === "akun" && API_URL && !state.user) mountGoogleSignIn();
       }
@@ -3203,11 +3404,30 @@
         const chMode = e.target.closest("[data-chart-mode]");
         if (chMode) { state.chartMode = chMode.getAttribute("data-chart-mode"); renderApp(); return; }
 
+        const themeBtn = e.target.closest("[data-set-theme]");
+        if (themeBtn) {
+          state.theme = themeBtn.getAttribute("data-set-theme") || "auto";
+          try { localStorage.setItem(THEME_KEY, state.theme); } catch (_) {}
+          applyAppearancePreferences(state.theme, state.fontScale);
+          renderApp();
+          return;
+        }
+
+        const fontBtn = e.target.closest("[data-set-font]");
+        if (fontBtn) {
+          state.fontScale = fontBtn.getAttribute("data-set-font") || "normal";
+          try { localStorage.setItem(FONT_SCALE_KEY, state.fontScale); } catch (_) {}
+          applyAppearancePreferences(state.theme, state.fontScale);
+          renderApp();
+          return;
+        }
+
         const editBtn = e.target.closest("[data-edit-tx]");
-        if (editBtn) { openTxActionSheet(editBtn.getAttribute("data-edit-tx")); return; }
+        if (editBtn) { if (!state.user) return; openTxActionSheet(editBtn.getAttribute("data-edit-tx")); return; }
 
         const shEdit = e.target.closest("[data-sheet-edit]");
         if (shEdit) {
+          if (!state.user) return;
           const tx = state.data.tx.find(function (t) { return t.id === shEdit.getAttribute("data-sheet-edit"); });
           if (tx) openTxFormSheet(tx);
           return;
@@ -3215,6 +3435,7 @@
 
         const shAskDel = e.target.closest("[data-sheet-ask-del]");
         if (shAskDel) {
+          if (!state.user) return;
           const id = shAskDel.getAttribute("data-sheet-ask-del");
           const box = document.getElementById("tx-action-buttons");
           if (box) {
@@ -3230,6 +3451,7 @@
 
         const shConfDel = e.target.closest("[data-sheet-confirm-del]");
         if (shConfDel && !state.saving) {
+          if (!state.user) return;
           state.saving = true;
           shConfDel.disabled = true;
           shConfDel.textContent = "Menghapus...";
@@ -3252,12 +3474,14 @@
 
         const manageBookBtn = e.target.closest("[data-manage-book]");
         if (manageBookBtn) {
+          if (!state.user) return;
           openManageBookSheet(Number(manageBookBtn.getAttribute("data-manage-book")));
           return;
         }
 
         const bookAskDel = e.target.closest("[data-book-ask-del]");
         if (bookAskDel) {
+          if (!state.user) return;
           const th = Number(bookAskDel.getAttribute("data-book-ask-del"));
           const yc = getYearCalc(th);
           const box = document.getElementById("book-del-box");
@@ -3274,6 +3498,7 @@
 
         const bookConfDel = e.target.closest("[data-book-confirm-del]");
         if (bookConfDel && !state.saving) {
+          if (!state.user) return;
           const th = Number(bookConfDel.getAttribute("data-book-confirm-del"));
           state.saving = true;
           bookConfDel.disabled = true;
@@ -3359,15 +3584,26 @@
             localStorage.setItem(HIDE_BAL_KEY, state.hideBalance ? "1" : "0");
             return renderApp();
           }
-          if (act === "open-catat") return openTxFormSheet(null);
+          if (act === "toggle-config") {
+            if (!state.user) return;
+            state.configOpen = !state.configOpen;
+            return renderApp();
+          }
+          if (act === "clear-cache") {
+            try { localStorage.removeItem(CACHE_KEY); } catch (_) {}
+            showToast("Cache lokal dibersihkan.");
+            return loadAllData();
+          }
+          if (act === "open-catat") { if (!state.user) return; return openTxFormSheet(null); }
           if (act === "reload-data") return loadAllData();
           if (act === "csv") return downloadCSV(yr);
           if (act === "pdf") return downloadPDF(yr);
           if (act === "print") return window.print();
           if (act === "share") return shareReport(yr);
-          if (act === "ask-open-year") { state.confirmOpenYear = true; return renderApp(); }
+          if (act === "ask-open-year") { if (!state.user) return; state.confirmOpenYear = true; return renderApp(); }
           if (act === "cancel-open-year") { state.confirmOpenYear = false; return renderApp(); }
           if (act === "confirm-open-year" && !state.saving) {
+            if (!state.user) return;
             state.saving = true;
             renderApp();
             try {
@@ -3388,6 +3624,7 @@
             return;
           }
           if (act === "add-honor") {
+            if (!state.user) return;
             const box = document.getElementById("honor-list-editor");
             if (box) {
               const div = document.createElement("div");
@@ -3401,12 +3638,13 @@
             }
             return;
           }
-          if (act === "rm-honor") { const row = actBtn.closest(".honor-edit-row"); if (row) row.remove(); return; }
+          if (act === "rm-honor") { if (!state.user) return; const row = actBtn.closest(".honor-edit-row"); if (row) row.remove(); return; }
           if (act === "logout") {
             if (!API_URL) setDemoUserEmail("");
             else setToken("");
             state.user = null;
             state.users = [];
+            state.configOpen = false;
             showToast("Anda keluar ke mode baca saja.");
             renderApp();
             return;
@@ -3423,6 +3661,7 @@
 
         const rmUserBtn = e.target.closest("[data-rm-user]");
         if (rmUserBtn && !state.saving) {
+          if (!state.user) return;
           const email = rmUserBtn.getAttribute("data-rm-user");
           if (rmUserBtn.getAttribute("data-confirmed") !== "1") {
             rmUserBtn.setAttribute("data-confirmed", "1");
@@ -3479,7 +3718,7 @@
       document.addEventListener("submit", async function (e) {
         if (e.target.id === "form-tx") {
           e.preventDefault();
-          if (state.saving) return;
+          if (!state.user || state.saving) return;
 
           const form = e.target;
           const mode = form.getAttribute("data-mode");
@@ -3558,7 +3797,7 @@
 
         if (e.target.id === "form-config") {
           e.preventDefault();
-          if (state.saving) return;
+          if (!state.user || state.saving) return;
           const tahun = Number(e.target.getAttribute("data-year"));
           const rawAwal = document.getElementById("cfg-awal").value.trim();
           const honor = [];
@@ -3568,22 +3807,25 @@
             if (nama || jumlah > 0) honor.push({ nama: nama, jumlah: jumlah });
           });
 
+          const payloadConfig = {
+            tahun: tahun,
+            saldo_awal: rawAwal === "" ? null : parseNominal(rawAwal),
+            ketua: document.getElementById("cfg-ketua").value.trim(),
+            bendahara: document.getElementById("cfg-bendahara").value.trim(),
+            tempat: document.getElementById("cfg-tempat").value.trim(),
+            tglLap: document.getElementById("cfg-tgl").value,
+            honor: honor
+          };
+
           state.saving = true;
           renderApp();
           try {
-            const res = await apiCall("config.save", {
-              tahun: tahun,
-              saldo_awal: rawAwal === "" ? null : parseNominal(rawAwal),
-              ketua: document.getElementById("cfg-ketua").value.trim(),
-              bendahara: document.getElementById("cfg-bendahara").value.trim(),
-              tempat: document.getElementById("cfg-tempat").value.trim(),
-              tglLap: document.getElementById("cfg-tgl").value,
-              honor: honor
-            });
+            const res = await apiCall("config.save", payloadConfig);
             if (!res.ok) throw new Error(res.error);
             state.data = res.data;
             state.calcs = computeAll(state.data);
             saveCache(state.data);
+            state.configOpen = false;
             showToast("Data laporan tahun " + tahun + " disimpan.");
           } catch (err) {
             showToast(err.message || "Gagal menyimpan konfigurasi.");
@@ -3596,7 +3838,7 @@
 
         if (e.target.id === "form-edit-book") {
           e.preventDefault();
-          if (state.saving) return;
+          if (!state.user || state.saving) return;
           const oldTahun = Number(e.target.getAttribute("data-year"));
           const newTahun = Number(document.getElementById("bk-tahun").value);
           const rawAwal = document.getElementById("bk-awal").value.trim();
@@ -3658,14 +3900,17 @@
 
         if (e.target.id === "form-add-user") {
           e.preventDefault();
-          if (state.saving) return;
+          if (!state.user || state.saving) return;
+          const namaU = document.getElementById("u-nama").value.trim();
+          const emailU = document.getElementById("u-email").value.trim().toLowerCase();
+          const peranU = document.getElementById("u-peran").value;
           state.saving = true;
           renderApp();
           try {
             const res = await apiCall("user.add", {
-              nama: document.getElementById("u-nama").value.trim(),
-              email: document.getElementById("u-email").value.trim().toLowerCase(),
-              peran: document.getElementById("u-peran").value
+              nama: namaU,
+              email: emailU,
+              peran: peranU
             });
             if (!res.ok) throw new Error(res.error);
             state.users = res.users || [];
@@ -3682,8 +3927,8 @@
       document.getElementById("sheet-close").addEventListener("click", closeSheet);
       sheetBackdrop.addEventListener("click", function (e) { if (e.target === sheetBackdrop) closeSheet(); });
       document.addEventListener("keydown", function (e) { if (e.key === "Escape" && sheetBackdrop.classList.contains("open")) closeSheet(); });
-      document.getElementById("fab-catat").addEventListener("click", function () { openTxFormSheet(null); });
-      window.addEventListener("hashchange", function () { state.confirmOpenYear = false; renderApp(); });
+      document.getElementById("fab-catat").addEventListener("click", function () { if (state.user) openTxFormSheet(null); });
+      window.addEventListener("hashchange", function () { state.confirmOpenYear = false; state.configOpen = false; renderApp(); });
 
       loadAllData();
     })();
