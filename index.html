@@ -833,6 +833,21 @@
       gap: 10px;
     }
 
+    .book-wrap {
+      position: relative;
+    }
+
+    .book-edit-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      z-index: 2;
+      color: var(--text-secondary);
+      background: var(--surface-2);
+    }
+
+    .book-edit-btn:hover { color: var(--brand); background: var(--brand-soft); }
+
     .book-progress {
       height: 5px;
       border-radius: 999px;
@@ -1283,15 +1298,23 @@
       /* =====================================================================
          1. KONFIGURASI
       ===================================================================== */
-      const API_URL = "https://script.google.com/macros/s/AKfycbyGwhdipnHA-HD7ig01EQr6N8gakUWo61gSrBsYDH4iPQNyUzMSI9P7jiuxFlbuJ7DcWA/exec";      // URL web app Apps Script berakhiran /exec. Jika kosong, jalankan MODE DEMO (data contoh di localStorage)
-      const CLIENT_ID = "151432187620-s6mno68rdhojvlsre769v781ah7dnt35.apps.googleusercontent.com";    // Google OAuth Client ID untuk Google Sign-In
+      const API_URL = "https://script.google.com/macros/s/AKfycbyGwhdipnHA-HD7ig01EQr6N8gakUWo61gSrBsYDH4iPQNyUzMSI9P7jiuxFlbuJ7DcWA/exec";
+      const CLIENT_ID = "";    // Google OAuth Client ID untuk Google Sign-In
       const SANTUNAN = 600000; // santunan default per warga meninggal
 
-      const CACHE_KEY = "krk_cache_v1";
+      const CACHE_KEY = "krk_live_cache_v1";
       const DEMO_DB_KEY = "krk_demo_db_v1";
       const DEMO_USER_KEY = "krk_demo_user_v1";
       const TOKEN_KEY = "krk_id_token_v1";
       const HIDE_BAL_KEY = "krk_hide_bal_v1";
+
+      // Hapus sisa data simulasi/cache lama agar hanya memuat data asli Apps Script
+      try {
+        localStorage.removeItem("krk_cache_v1");
+        localStorage.removeItem(DEMO_DB_KEY);
+        localStorage.removeItem(DEMO_USER_KEY);
+        sessionStorage.removeItem(DEMO_USER_KEY);
+      } catch (_) {}
 
       const BULAN_NAMA = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
       const BULAN_SINGKAT = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agt","Sep","Okt","Nov","Des"];
@@ -1423,115 +1446,19 @@
          3. DATA CONTOH & SIMULATOR MODE DEMO (Saat API_URL kosong)
       ===================================================================== */
       function createSeedDemoData() {
-        const years = [
-          {
-            tahun: 2025,
-            saldo_awal: 4250000,
-            ketua: "ASNAPUN",
-            bendahara: "MAHMUDI",
-            tempat: "Pelem",
-            tglLap: "2025-12-31",
-            honor: [
-              { nama: "Sutrisno", jumlah: 1000000 },
-              { nama: "Juni", jumlah: 500000 },
-              { nama: "Juni", jumlah: 500000 },
-              { nama: "Kolik", jumlah: 500000 }
-            ]
-          },
-          {
-            tahun: 2026,
-            saldo_awal: null,
-            ketua: "ASNAPUN",
-            bendahara: "MAHMUDI",
-            tempat: "Pelem",
-            tglLap: "2026-12-31",
-            honor: [
-              { nama: "Sutrisno", jumlah: 1500000 },
-              { nama: "Juni", jumlah: 500000 },
-              { nama: "Juni", jumlah: 500000 },
-              { nama: "Kolik", jumlah: 500000 }
-            ]
-          }
-        ];
-
-        const tx2025 = [
-          { id: "d25-1",  tahun: 2025, seq: 1,  no: 1,  tgl: "2025-01-12", uraian: "Karsono",        ket: "", jenis: "k",   masuk: 820000,  keluar: 600000 },
-          { id: "d25-2",  tahun: 2025, seq: 2,  no: 2,  tgl: "2025-02-04", uraian: "Suminah",        ket: "", jenis: "k",   masuk: 745000,  keluar: 600000 },
-          { id: "d25-3",  tahun: 2025, seq: 3,  no: null, tgl: "2025-02-18", uraian: "Belanja Papan", ket: "", jenis: "out", masuk: 0,       keluar: 340000 },
-          { id: "d25-4",  tahun: 2025, seq: 4,  no: 3,  tgl: "2025-03-09", uraian: "Parto Dimejo",   ket: "", jenis: "k",   masuk: 910000,  keluar: 600000 },
-          { id: "d25-5",  tahun: 2025, seq: 5,  no: 4,  tgl: "2025-04-14", uraian: "Tuminem",        ket: "", jenis: "k",   masuk: 615000,  keluar: 600000 },
-          { id: "d25-6",  tahun: 2025, seq: 6,  no: 5,  tgl: "2025-05-03", uraian: "Sumardi",        ket: "", jenis: "k",   masuk: 520000,  keluar: 600000 },
-          { id: "d25-7",  tahun: 2025, seq: 7,  no: 6,  tgl: "2025-06-11", uraian: "Katemi",         ket: "", jenis: "k",   masuk: 1050000, keluar: 600000 },
-          { id: "d25-8",  tahun: 2025, seq: 8,  no: null, tgl: "2025-06-20", uraian: "Isi Kas",       ket: "Iuran tahunan", jenis: "in", masuk: 1200000, keluar: 0 },
-          { id: "d25-9",  tahun: 2025, seq: 9,  no: 7,  tgl: "2025-07-08", uraian: "P. Karto",       ket: "", jenis: "k",   masuk: 680000,  keluar: 600000 },
-          { id: "d25-10", tahun: 2025, seq: 10, no: 8,  tgl: "2025-08-19", uraian: "Ngatirah",       ket: "", jenis: "k",   masuk: 890000,  keluar: 600000 },
-          { id: "d25-11", tahun: 2025, seq: 11, no: null, tgl: "2025-08-22", uraian: "Belanja Triplek", ket: "", jenis: "out", masuk: 0,     keluar: 325000 },
-          { id: "d25-12", tahun: 2025, seq: 12, no: 9,  tgl: "2025-09-07", uraian: "Sastro",         ket: "", jenis: "k",   masuk: 460000,  keluar: 600000 },
-          { id: "d25-13", tahun: 2025, seq: 13, no: 10, tgl: "2025-09-24", uraian: "Wagiyem",        ket: "", jenis: "k",   masuk: 970000,  keluar: 600000 },
-          { id: "d25-14", tahun: 2025, seq: 14, no: 11, tgl: "2025-10-15", uraian: "Budianto",       ket: "", jenis: "k",   masuk: 1140000, keluar: 600000 },
-          { id: "d25-15", tahun: 2025, seq: 15, no: 12, tgl: "2025-11-02", uraian: "Surti",          ket: "", jenis: "k",   masuk: 730000,  keluar: 600000 },
-          { id: "d25-16", tahun: 2025, seq: 16, no: null, tgl: "2025-11-10", uraian: "Belanja Papan", ket: "", jenis: "out", masuk: 0,       keluar: 300000 },
-          { id: "d25-17", tahun: 2025, seq: 17, no: 13, tgl: "2025-11-28", uraian: "P. Slamet",      ket: "", jenis: "k",   masuk: 840000,  keluar: 600000 },
-          { id: "d25-18", tahun: 2025, seq: 18, no: 14, tgl: "2025-12-09", uraian: "Mbah Poniem",    ket: "", jenis: "k",   masuk: 1480000, keluar: 600000 },
-          { id: "d25-19", tahun: 2025, seq: 19, no: null, tgl: "2025-12-15", uraian: "Sumbangan Makam", ket: "Hamba Allah", jenis: "in", masuk: 400000, keluar: 0 },
-          { id: "d25-20", tahun: 2025, seq: 20, no: 15, tgl: "2025-12-22", uraian: "Juwari",         ket: "", jenis: "k",   masuk: 738000,  keluar: 600000 }
-        ];
-
-        const tx2026 = [
-          { id: "d26-1",  tahun: 2026, seq: 21, no: 16,   tgl: "2026-01-10", uraian: "Supriyadi",                    ket: "", jenis: "k",   masuk: 940000,  keluar: 600000 },
-          { id: "d26-2",  tahun: 2026, seq: 22, no: null, tgl: "2026-01-20", uraian: "Belanja Triplek",              ket: "", jenis: "out", masuk: 0,       keluar: 425000 },
-          { id: "d26-3",  tahun: 2026, seq: 23, no: 17,   tgl: "2026-01-27", uraian: "Suyanto",                      ket: "", jenis: "k",   masuk: 220000,  keluar: 600000 },
-          { id: "d26-4",  tahun: 2026, seq: 24, no: 18,   tgl: "2026-02-13", uraian: "Wiji",                         ket: "", jenis: "k",   masuk: 600000,  keluar: 600000 },
-          { id: "d26-5",  tahun: 2026, seq: 25, no: 19,   tgl: "2026-02-19", uraian: "Kasiman",                      ket: "", jenis: "k",   masuk: 881000,  keluar: 600000 },
-          { id: "d26-6",  tahun: 2026, seq: 26, no: 20,   tgl: "2026-02-25", uraian: "Umi Hasanah",                  ket: "", jenis: "k",   masuk: 509000,  keluar: 600000 },
-          { id: "d26-7",  tahun: 2026, seq: 27, no: 21,   tgl: "2026-02-27", uraian: "Nasrudin",                     ket: "", jenis: "k",   masuk: 1123000, keluar: 600000 },
-          { id: "d26-8",  tahun: 2026, seq: 28, no: null, tgl: "2026-03-05", uraian: "Belanja Papan",                ket: "", jenis: "out", masuk: 0,       keluar: 320000 },
-          { id: "d26-9",  tahun: 2026, seq: 29, no: 22,   tgl: "2026-03-10", uraian: "Markonah",                     ket: "", jenis: "k",   masuk: 900000,  keluar: 600000 },
-          { id: "d26-10", tahun: 2026, seq: 30, no: 23,   tgl: "2026-03-12", uraian: "Suherman",                     ket: "", jenis: "k",   masuk: 577000,  keluar: 600000 },
-          { id: "d26-11", tahun: 2026, seq: 31, no: 24,   tgl: "2026-03-15", uraian: "Yuliati",                      ket: "", jenis: "k",   masuk: 960000,  keluar: 600000 },
-          { id: "d26-12", tahun: 2026, seq: 32, no: 25,   tgl: "2026-07-20", uraian: "Hanidah",                      ket: "", jenis: "k",   masuk: 634000,  keluar: 600000 },
-          { id: "d26-13", tahun: 2026, seq: 33, no: null, tgl: "2026-07-21", uraian: "Belanja Papan",                ket: "", jenis: "out", masuk: 0,       keluar: 240000 },
-          { id: "d26-14", tahun: 2026, seq: 34, no: null, tgl: "2026-07-21", uraian: "Belanja Payung",               ket: "", jenis: "out", masuk: 0,       keluar: 360000 },
-          { id: "d26-15", tahun: 2026, seq: 35, no: null, tgl: "2026-07-21", uraian: "Sumbangan P. Ton",             ket: "", jenis: "in",  masuk: 250000,  keluar: 0 },
-          { id: "d26-16", tahun: 2026, seq: 36, no: 26,   tgl: "2026-08-16", uraian: "Ismail",                       ket: "", jenis: "k",   masuk: 270000,  keluar: 600000 },
-          { id: "d26-17", tahun: 2026, seq: 37, no: 27,   tgl: "2026-10-02", uraian: "Sujak",                        ket: "", jenis: "k",   masuk: 1190000, keluar: 600000 },
-          { id: "d26-18", tahun: 2026, seq: 38, no: 28,   tgl: "2026-10-28", uraian: "Legimah",                      ket: "", jenis: "k",   masuk: 570000,  keluar: 600000 },
-          { id: "d26-19", tahun: 2026, seq: 39, no: null, tgl: "2026-10-28", uraian: "Isi Kas dari Anak Kas Suroso", ket: "", jenis: "in",  masuk: 1000000, keluar: 0 },
-          { id: "d26-20", tahun: 2026, seq: 40, no: 29,   tgl: "2026-11-05", uraian: "Salsa",                        ket: "", jenis: "k",   masuk: 1320000, keluar: 600000 },
-          { id: "d26-21", tahun: 2026, seq: 41, no: 30,   tgl: "2026-11-09", uraian: "M. Sarif",                     ket: "", jenis: "k",   masuk: 104000,  keluar: 600000 },
-          { id: "d26-22", tahun: 2026, seq: 42, no: null, tgl: "2026-11-09", uraian: "Isi Kas",                      ket: "", jenis: "in",  masuk: 1000000, keluar: 0 },
-          { id: "d26-23", tahun: 2026, seq: 43, no: 31,   tgl: "2026-12-08", uraian: "Dewi Rosita",                  ket: "", jenis: "k",   masuk: 1722000, keluar: 600000 },
-          { id: "d26-24", tahun: 2026, seq: 44, no: null, tgl: "2026-12-10", uraian: "Belanja Papan",                ket: "", jenis: "out", masuk: 0,       keluar: 340000 },
-          { id: "d26-25", tahun: 2026, seq: 45, no: 32,   tgl: "2026-12-11", uraian: "P. Giman",                     ket: "", jenis: "k",   masuk: 965000,  keluar: 600000 }
-        ];
-
-        const users = [
-          { email: "mahmudi@singgahan.id", nama: "Mahmudi", peran: "Bendahara" },
-          { email: "asnapun@singgahan.id", nama: "Asnapun", peran: "Ketua" }
-        ];
-
-        return { years: years, tx: tx2025.concat(tx2026), users: users };
+        return { years: [], tx: [], users: [] };
       }
 
       function getDemoDB() {
-        try {
-          const raw = localStorage.getItem(DEMO_DB_KEY);
-          if (raw) return JSON.parse(raw);
-        } catch (_) {}
-        const seed = createSeedDemoData();
-        localStorage.setItem(DEMO_DB_KEY, JSON.stringify(seed));
-        return seed;
+        return createSeedDemoData();
       }
 
       function saveDemoDB(db) {
-        localStorage.setItem(DEMO_DB_KEY, JSON.stringify(db));
+        try { localStorage.setItem(DEMO_DB_KEY, JSON.stringify(db)); } catch (_) {}
       }
 
       function getDemoUserEmail() {
-        const s = sessionStorage.getItem(DEMO_USER_KEY);
-        if (s !== null) return s;
-        const l = localStorage.getItem(DEMO_USER_KEY);
-        return l !== null ? l : "mahmudi@singgahan.id";
+        return "";
       }
 
       function setDemoUserEmail(email) {
@@ -1629,9 +1556,9 @@
             }
 
             if (action === "year.open") {
-              const last = Math.max.apply(null, db.years.map(function (y) { return y.tahun; }));
+              const last = db.years.length ? Math.max.apply(null, db.years.map(function (y) { return y.tahun; })) : (new Date().getFullYear() - 1);
               const th = Number(p.tahun);
-              if (th !== last + 1) return resolve({ ok: false, error: "Hanya bisa membuka tahun " + (last + 1) + "." });
+              if (db.years.length && th !== last + 1) return resolve({ ok: false, error: "Hanya bisa membuka tahun " + (last + 1) + "." });
               const prev = db.years.find(function (y) { return y.tahun === last; }) || {};
               db.years.push({
                 tahun: th, saldo_awal: null,
@@ -1642,13 +1569,47 @@
               return resolve({ ok: true, data: { years: db.years, tx: db.tx } });
             }
 
+            if (action === "year.update") {
+              const oldTh = Number(p.tahun);
+              const newTh = Number(p.tahunBaru || p.tahun);
+              const y = db.years.find(function (item) { return item.tahun === oldTh; });
+              if (!y) return resolve({ ok: false, error: "Buku tahun " + oldTh + " tidak ditemukan." });
+              if (newTh !== oldTh && db.years.some(function (item) { return item.tahun === newTh; })) {
+                return resolve({ ok: false, error: "Buku tahun " + newTh + " sudah ada." });
+              }
+              y.tahun = newTh;
+              y.saldo_awal = (p.saldo_awal === null || p.saldo_awal === "" || p.saldo_awal === undefined) ? null : Math.round(Number(p.saldo_awal) || 0);
+              y.ketua = String(p.ketua || "").trim();
+              y.bendahara = String(p.bendahara || "").trim();
+              y.tempat = String(p.tempat || "").trim();
+              y.tglLap = String(p.tglLap || "").trim();
+              if (newTh !== oldTh) {
+                db.tx.forEach(function (t) {
+                  if (t.tahun === oldTh) {
+                    t.tahun = newTh;
+                    if (t.tgl && /^\d{4}-/.test(t.tgl)) t.tgl = newTh + t.tgl.slice(4);
+                  }
+                });
+              }
+              saveDemoDB(db);
+              return resolve({ ok: true, data: { years: db.years, tx: db.tx } });
+            }
+
+            if (action === "year.delete") {
+              const th = Number(p.tahun);
+              if (!db.years.some(function (y) { return y.tahun === th; })) return resolve({ ok: false, error: "Buku tahun " + th + " tidak ditemukan." });
+              db.years = db.years.filter(function (y) { return y.tahun !== th; });
+              db.tx = db.tx.filter(function (t) { return t.tahun !== th; });
+              saveDemoDB(db);
+              return resolve({ ok: true, data: { years: db.years, tx: db.tx } });
+            }
+
             if (action === "user.list") {
-              if (user.peran !== "Bendahara") return resolve({ ok: false, error: "Hanya Bendahara yang boleh mengelola daftar pengguna." });
               return resolve({ ok: true, data: { years: db.years, tx: db.tx }, users: db.users });
             }
 
             if (action === "user.add") {
-              if (user.peran !== "Bendahara") return resolve({ ok: false, error: "Hanya Bendahara yang boleh menambah pengguna." });
+              if (!canManageUsers(user)) return resolve({ ok: false, error: "Hanya Bendahara atau Pengelola Sistem yang boleh menambah pengguna." });
               const em = String(p.email || "").trim().toLowerCase();
               const nm = String(p.nama || "").trim();
               if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em) || !nm) return resolve({ ok: false, error: "Isi nama dan email yang valid." });
@@ -1659,7 +1620,7 @@
             }
 
             if (action === "user.remove") {
-              if (user.peran !== "Bendahara") return resolve({ ok: false, error: "Hanya Bendahara yang boleh menghapus pengguna." });
+              if (!canManageUsers(user)) return resolve({ ok: false, error: "Hanya Bendahara atau Pengelola Sistem yang boleh menghapus pengguna." });
               const target = String(p.email || "").toLowerCase();
               if (target === user.email) return resolve({ ok: false, error: "Tidak dapat menghapus akun sendiri." });
               db.users = db.users.filter(function (u) { return u.email !== target; });
@@ -1709,6 +1670,12 @@
       /* =====================================================================
          5. STATE & MESIN AKUNTANSI
       ===================================================================== */
+      function canManageUsers(u) {
+        if (!u || !u.peran) return false;
+        const p = String(u.peran).trim().toLowerCase();
+        return p === "bendahara" || p === "pengelola sistem";
+      }
+
       const state = {
         loading: true,
         error: "",
@@ -1718,6 +1685,7 @@
         calcs: [],
         user: null,
         users: [],
+        userListError: "",
         token: "",
         selectedYear: null,
         chartMode: "saldo", // 'saldo' | 'masuk' | 'keluar' | 'iuran'
@@ -2481,38 +2449,52 @@
             : '<span class="c-warn" style="font-weight:700">Honor petugas belum diisi</span>';
 
           return (
-            '<a class="book-card" href="#buku-' + c.tahun + '">' +
-              '<div class="book-spine" style="background:' + grad + '">' +
-                '<span class="book-yr num">' + c.tahun + '</span>' +
-                '<span class="t-micro" style="opacity:0.8;margin-top:4px">BUKU KAS</span>' +
-              '</div>' +
-              '<div class="book-body">' +
-                '<div>' +
-                  '<div class="t-title">Buku Kas Tahun ' + c.tahun + '</div>' +
-                  '<div class="t-caption" style="margin-top:2px">' + c.rows.length + ' catatan · ' + c.jumlahMeninggal + ' warga meninggal</div>' +
+            '<div class="book-wrap">' +
+              '<a class="book-card" href="#buku-' + c.tahun + '">' +
+                '<div class="book-spine" style="background:' + grad + '">' +
+                  '<span class="book-yr num">' + c.tahun + '</span>' +
+                  '<span class="t-micro" style="opacity:0.8;margin-top:4px">BUKU KAS</span>' +
                 '</div>' +
-                '<div class="book-progress" aria-hidden="true"><div class="book-progress-fill" style="width:' + Math.max(8, c.rasioCukup) + '%"></div></div>' +
-                '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12.5px">' +
-                  '<span>Kas <strong class="num">' + esc(rupiahMask(c.saldoBukuKas)) + '</strong></span>' +
-                  '<span>' + honorNote + '</span>' +
+                '<div class="book-body">' +
+                  '<div style="' + (state.user ? 'padding-right:46px' : '') + '">' +
+                    '<div class="t-title">Buku Kas Tahun ' + c.tahun + '</div>' +
+                    '<div class="t-caption" style="margin-top:2px">' + c.rows.length + ' catatan · ' + c.jumlahMeninggal + ' warga meninggal</div>' +
+                  '</div>' +
+                  '<div class="book-progress" aria-hidden="true"><div class="book-progress-fill" style="width:' + Math.max(8, c.rasioCukup) + '%"></div></div>' +
+                  '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12.5px">' +
+                    '<span>Kas <strong class="num">' + esc(rupiahMask(c.saldoBukuKas)) + '</strong></span>' +
+                    '<span>' + honorNote + '</span>' +
+                  '</div>' +
                 '</div>' +
-              '</div>' +
-            '</a>'
+              '</a>' +
+              (state.user
+                ? '<button type="button" class="icon-btn book-edit-btn" data-manage-book="' + c.tahun + '" aria-label="Edit atau hapus buku ' + c.tahun + '">' + svgIcon("pencil", 18) + '</button>'
+                : '') +
+            '</div>'
           );
         }).join("");
 
         let openNextHtml = "";
-        if (state.user && state.calcs.length) {
-          const last = state.calcs[state.calcs.length - 1];
-          const nextY = last.tahun + 1;
-          openNextHtml =
-            '<section class="card">' +
-              '<div class="card-head"><h2 class="t-section" style="margin:0">Buka buku tahun ' + nextY + '</h2><span class="t-caption">Otomatis</span></div>' +
-              '<p class="t-body" style="color:var(--text-secondary);margin:0 0 12px">Saldo awal tahun ' + nextY + ' otomatis meneruskan sisa dibawa tahun ' + last.tahun + ' sebesar <strong class="num c-brand">' + esc(rupiah(last.sisaDibawa)) + '</strong>.</p>' +
-              (state.confirmOpenYear
-                ? '<div class="btn-row"><button type="button" class="btn btn-primary" data-action="confirm-open-year" data-year="' + nextY + '"' + (state.saving ? ' disabled' : '') + '>Ya, buka buku ' + nextY + '</button><button type="button" class="btn btn-secondary" data-action="cancel-open-year">Batal</button></div>'
-                : '<button type="button" class="btn btn-secondary" style="width:100%" data-action="ask-open-year">Buka buku tahun ' + nextY + '</button>') +
-            '</section>';
+        if (state.user) {
+          if (state.calcs.length) {
+            const last = state.calcs[state.calcs.length - 1];
+            const nextY = last.tahun + 1;
+            openNextHtml =
+              '<section class="card">' +
+                '<div class="card-head"><h2 class="t-section" style="margin:0">Buka buku tahun ' + nextY + '</h2><span class="t-caption">Otomatis</span></div>' +
+                '<p class="t-body" style="color:var(--text-secondary);margin:0 0 12px">Saldo awal tahun ' + nextY + ' otomatis meneruskan sisa dibawa tahun ' + last.tahun + ' sebesar <strong class="num c-brand">' + esc(rupiah(last.sisaDibawa)) + '</strong>.</p>' +
+                (state.confirmOpenYear
+                  ? '<div class="btn-row"><button type="button" class="btn btn-primary" data-action="confirm-open-year" data-year="' + nextY + '"' + (state.saving ? ' disabled' : '') + '>Ya, buka buku ' + nextY + '</button><button type="button" class="btn btn-secondary" data-action="cancel-open-year">Batal</button></div>'
+                  : '<button type="button" class="btn btn-secondary" style="width:100%" data-action="ask-open-year">Buka buku tahun ' + nextY + '</button>') +
+              '</section>';
+          } else {
+            const curY = new Date().getFullYear();
+            openNextHtml =
+              '<section class="card">' +
+                '<div class="card-head"><h2 class="t-section" style="margin:0">Buka buku tahun ' + curY + '</h2><span class="t-caption">Buku baru</span></div>' +
+                '<button type="button" class="btn btn-primary" style="width:100%" data-action="confirm-open-year" data-year="' + curY + '"' + (state.saving ? ' disabled' : '') + '>Buka buku tahun ' + curY + '</button>' +
+              '</section>';
+          }
         }
 
         return renderStatusBanner() + (cardsHtml || '<div class="card empty-state">' + emptyIllustrationSVG() + 'Belum ada buku kas.</div>') + openNextHtml;
@@ -2537,8 +2519,12 @@
             '<div class="kpi-card"><div class="kpi-head"><span class="t-caption">Arus kas ' + yc.tahun + '</span><span class="kpi-icon in">' + svgIcon("heartHand", 16) + '</span></div><div class="kpi-val num" style="font-size:14.5px"><span class="c-in">+' + esc(rupiahRingkas(yc.totalMasuk)) + '</span> · <span class="c-out">-' + esc(rupiahRingkas(yc.totalKeluar)) + '</span></div><div class="t-caption">' + yc.jumlahMeninggal + ' warga meninggal</div></div>' +
           '</div>';
 
-        if (tab === "laporan") return renderStatusBanner() + segHtml + summaryHtml + renderLaporanTab(yc);
-        return renderStatusBanner() + segHtml + summaryHtml + renderCatatanTab(yc);
+        const manageBookHtml = state.user
+          ? '<div class="no-print" style="margin-top:4px"><button type="button" class="btn btn-secondary" style="width:100%" data-manage-book="' + yc.tahun + '">' + svgIcon("pencil", 17) + '<span>Edit / Hapus Buku Tahun ' + yc.tahun + '</span></button></div>'
+          : '';
+
+        if (tab === "laporan") return renderStatusBanner() + segHtml + summaryHtml + renderLaporanTab(yc) + manageBookHtml;
+        return renderStatusBanner() + segHtml + summaryHtml + renderCatatanTab(yc) + manageBookHtml;
       }
 
       function renderCatatanTab(yc) {
@@ -2820,7 +2806,7 @@
 
         let usersCard = "";
         if (state.user) {
-          const isBendahara = state.user.peran === "Bendahara";
+          const canManage = canManageUsers(state.user);
           const listHtml = state.users.length
             ? state.users.map(function (u) {
                 const isSelf = u.email === state.user.email;
@@ -2828,27 +2814,27 @@
                   '<div class="tx-item">' +
                     '<div class="tx-squircle k" style="background:var(--brand-soft);color:var(--brand)">' + svgIcon("shield", 19) + '</div>' +
                     '<div class="tx-info"><div class="tx-title">' + esc(u.nama) + ' · <span class="c-brand">' + esc(u.peran) + '</span></div><div class="tx-meta">' + esc(u.email) + '</div></div>' +
-                    (isBendahara && !isSelf
+                    (canManage && !isSelf
                       ? '<button type="button" class="icon-btn c-out" data-rm-user="' + esc(u.email) + '" aria-label="Hapus ' + esc(u.email) + '">' + svgIcon("trash", 18) + '</button>'
                       : '') +
                   '</div>'
                 );
               }).join("")
-            : '<div class="empty-state" style="padding:16px">Daftar pengguna hanya dapat dilihat oleh Bendahara.</div>';
+            : '<div class="empty-state" style="padding:16px">' + esc(state.userListError || "Belum ada anggota terdaftar yang ditampilkan.") + '</div>';
 
-          const addFormHtml = isBendahara
+          const addFormHtml = canManage
             ? '<form id="form-add-user" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">' +
                 '<div class="t-section" style="margin-bottom:10px">Tambah pengurus terdaftar</div>' +
                 '<div class="field"><label class="label" for="u-nama">Nama Lengkap</label><input id="u-nama" class="input" type="text" required placeholder="Contoh: Bpk. Sutrisno"/></div>' +
                 '<div class="field"><label class="label" for="u-email">Email Google</label><input id="u-email" class="input" type="email" required placeholder="nama@gmail.com"/></div>' +
-                '<div class="field"><label class="label" for="u-peran">Peran</label><select id="u-peran" class="select"><option value="Pengurus">Pengurus</option><option value="Ketua">Ketua</option><option value="Bendahara">Bendahara</option></select></div>' +
+                '<div class="field"><label class="label" for="u-peran">Peran</label><select id="u-peran" class="select"><option value="Pengurus">Pengurus</option><option value="Ketua">Ketua</option><option value="Bendahara">Bendahara</option><option value="Pengelola Sistem">Pengelola Sistem</option></select></div>' +
                 '<button type="submit" class="btn btn-primary" style="width:100%"' + (state.saving ? ' disabled' : '') + '>' + (state.saving ? "Menambahkan..." : "Tambah pengguna") + '</button>' +
               '</form>'
             : '';
 
           usersCard =
             '<section class="card">' +
-              '<div class="card-head"><h2 class="t-section" style="margin:0">Pengguna terdaftar</h2><span class="t-caption">' + (isBendahara ? "Kelola akses" : "Hanya lihat") + '</span></div>' +
+              '<div class="card-head"><h2 class="t-section" style="margin:0">Pengguna terdaftar</h2><span class="t-caption">' + (canManage ? "Kelola akses" : "Semua anggota") + '</span></div>' +
               listHtml + addFormHtml +
             '</section>';
         }
@@ -2888,6 +2874,37 @@
           '<div class="kv-list" id="tx-action-buttons">' +
             '<button type="button" class="btn btn-primary" data-sheet-edit="' + esc(tx.id) + '">' + svgIcon("pencil", 18) + '<span>Ubah catatan</span></button>' +
             '<button type="button" class="btn btn-ghost-danger" data-sheet-ask-del="' + esc(tx.id) + '">' + svgIcon("trash", 18) + '<span>Hapus catatan</span></button>' +
+          '</div>'
+        );
+      }
+
+      function openManageBookSheet(tahun) {
+        const yc = getYearCalc(tahun);
+        if (!yc) return;
+        const cfg = yc.config;
+        openSheet("Kelola buku " + yc.tahun,
+          '<div class="notice-bar info" style="margin-bottom:12px">' +
+            '<span>' + yc.rows.length + ' catatan · Saldo kas</span>' +
+            '<strong class="num">' + esc(rupiah(yc.saldoBukuKas)) + '</strong>' +
+          '</div>' +
+          '<form id="form-edit-book" data-year="' + yc.tahun + '">' +
+            '<div class="field-row">' +
+              '<div class="field"><label class="label" for="bk-tahun">Tahun Buku</label><input id="bk-tahun" class="input num" type="number" min="2000" max="2100" required value="' + yc.tahun + '"/></div>' +
+              '<div class="field"><label class="label" for="bk-awal">Saldo Awal (opsional)</label><input id="bk-awal" class="input num money-input" type="text" inputmode="numeric" value="' + esc(yc.hasManualAwal ? formatInputRibuan(yc.saldoAwal) : "") + '" placeholder="Otomatis"/></div>' +
+            '</div>' +
+            '<div class="field-row">' +
+              '<div class="field"><label class="label" for="bk-ketua">Nama Ketua</label><input id="bk-ketua" class="input" type="text" value="' + esc(cfg.ketua) + '" placeholder="ASNAPUN"/></div>' +
+              '<div class="field"><label class="label" for="bk-bendahara">Nama Bendahara</label><input id="bk-bendahara" class="input" type="text" value="' + esc(cfg.bendahara) + '" placeholder="MAHMUDI"/></div>' +
+            '</div>' +
+            '<div class="field-row">' +
+              '<div class="field"><label class="label" for="bk-tempat">Tempat Laporan</label><input id="bk-tempat" class="input" type="text" value="' + esc(cfg.tempat) + '" placeholder="Pelem"/></div>' +
+              '<div class="field"><label class="label" for="bk-tgl">Tanggal Laporan</label><input id="bk-tgl" class="input" type="date" value="' + esc(cfg.tglLap) + '"/></div>' +
+            '</div>' +
+            '<div id="book-form-err" class="notice-bar error" style="display:none;margin-bottom:12px"></div>' +
+            '<button type="submit" class="btn btn-primary" id="book-submit-btn" style="width:100%">Simpan perubahan buku</button>' +
+          '</form>' +
+          '<div id="book-del-box" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border)">' +
+            '<button type="button" class="btn btn-ghost-danger" style="width:100%" data-book-ask-del="' + yc.tahun + '">' + svgIcon("trash", 18) + '<span>Hapus buku tahun ' + yc.tahun + '</span></button>' +
           '</div>'
         );
       }
@@ -3118,11 +3135,19 @@
           state.calcs = computeAll(state.data);
           saveCache(state.data);
 
-          if (state.user && state.user.peran === "Bendahara") {
+          state.userListError = "";
+          if (state.user) {
             try {
               const uRes = await apiCall("user.list");
-              if (uRes && uRes.ok) state.users = uRes.users || [];
-            } catch (_) {}
+              if (uRes && uRes.ok) {
+                state.users = uRes.users || [];
+              } else {
+                state.users = [];
+                state.userListError = (uRes && uRes.error) ? uRes.error : "Daftar anggota belum tersedia.";
+              }
+            } catch (_) {
+              state.users = [];
+            }
           } else {
             state.users = [];
           }
@@ -3133,9 +3158,14 @@
             state.calcs = computeAll(state.data);
             state.staleCache = true;
           } else {
-            state.error = err.message === "login"
-              ? "Data ini bersifat privat. Silakan masuk di menu Akun."
-              : (err.message || "Tidak dapat memuat data.");
+            const rawMsg = (err && err.message) ? err.message : "";
+            if (rawMsg === "login") {
+              state.error = "Data ini bersifat privat. Silakan masuk di menu Akun.";
+            } else if (/failed to fetch|networkerror|load failed/i.test(rawMsg)) {
+              state.error = "Tidak bisa terhubung ke Apps Script (diblokir CORS). Ubah akses Deploy Web App di Apps Script menjadi 'Siapa saja' (Anyone), bukan 'Siapa saja yang memiliki akun Google'.";
+            } else {
+              state.error = rawMsg || "Tidak dapat memuat data dari server.";
+            }
           }
         } finally {
           state.loading = false;
@@ -3202,6 +3232,65 @@
             renderApp();
           } catch (err) {
             showToast(err.message || "Gagal menghapus catatan.");
+          } finally {
+            state.saving = false;
+          }
+          return;
+        }
+
+        const manageBookBtn = e.target.closest("[data-manage-book]");
+        if (manageBookBtn) {
+          openManageBookSheet(Number(manageBookBtn.getAttribute("data-manage-book")));
+          return;
+        }
+
+        const bookAskDel = e.target.closest("[data-book-ask-del]");
+        if (bookAskDel) {
+          const th = Number(bookAskDel.getAttribute("data-book-ask-del"));
+          const yc = getYearCalc(th);
+          const box = document.getElementById("book-del-box");
+          if (box) {
+            box.innerHTML =
+              '<p class="t-body c-out" style="margin:0 0 10px;font-weight:700">Yakin menghapus Buku Tahun ' + th + '? Seluruh ' + (yc ? yc.rows.length : 0) + ' catatan dan ' + (yc ? yc.honorRows.length : 0) + ' honor di tahun ini akan ikut dihapus.</p>' +
+              '<div class="btn-row">' +
+                '<button type="button" class="btn btn-danger" data-book-confirm-del="' + th + '">Ya, hapus buku</button>' +
+                '<button type="button" class="btn btn-secondary" data-sheet-cancel>Batal</button>' +
+              '</div>';
+          }
+          return;
+        }
+
+        const bookConfDel = e.target.closest("[data-book-confirm-del]");
+        if (bookConfDel && !state.saving) {
+          const th = Number(bookConfDel.getAttribute("data-book-confirm-del"));
+          state.saving = true;
+          bookConfDel.disabled = true;
+          bookConfDel.textContent = "Menghapus...";
+          try {
+            const res = await apiCall("year.delete", { tahun: th });
+            if (!res.ok) {
+              const msg = res.error === "Aksi tidak dikenal."
+                ? "Apps Script (Code.gs) belum memiliki aksi 'year.delete'. Tambahkan kode hapus buku di Code.gs lalu Deploy New version."
+                : res.error;
+              throw new Error(msg);
+            }
+            state.data = res.data;
+            state.calcs = computeAll(state.data);
+            saveCache(state.data);
+            if (state.selectedYear === th) state.selectedYear = null;
+            closeSheet();
+            if (state.route.page === "tahun" && state.route.year === th) location.hash = "#buku";
+            showToast("Buku tahun " + th + " berhasil dihapus.");
+            renderApp();
+          } catch (err) {
+            const box = document.getElementById("book-del-box");
+            if (box) {
+              box.insertAdjacentHTML("afterbegin", '<div class="notice-bar error" style="margin-bottom:10px">' + esc(err.message || "Gagal menghapus buku.") + '</div>');
+            } else {
+              showToast(err.message || "Gagal menghapus buku.");
+            }
+            bookConfDel.disabled = false;
+            bookConfDel.textContent = "Ya, hapus buku";
           } finally {
             state.saving = false;
           }
@@ -3489,6 +3578,68 @@
           } finally {
             state.saving = false;
             renderApp();
+          }
+          return;
+        }
+
+        if (e.target.id === "form-edit-book") {
+          e.preventDefault();
+          if (state.saving) return;
+          const oldTahun = Number(e.target.getAttribute("data-year"));
+          const newTahun = Number(document.getElementById("bk-tahun").value);
+          const rawAwal = document.getElementById("bk-awal").value.trim();
+          const errBox = document.getElementById("book-form-err");
+          const showBookErr = function (m) { errBox.textContent = m; errBox.style.display = "flex"; };
+          errBox.style.display = "none";
+
+          if (!Number.isInteger(newTahun) || newTahun < 2000 || newTahun > 2100) {
+            return showBookErr("Tahun buku harus antara 2000 sampai 2100.");
+          }
+          if (newTahun !== oldTahun && state.data.years.some(function (y) { return y.tahun === newTahun; })) {
+            return showBookErr("Buku tahun " + newTahun + " sudah ada.");
+          }
+
+          const yc = getYearCalc(oldTahun);
+          const payload = {
+            tahun: oldTahun,
+            tahunBaru: newTahun,
+            saldo_awal: rawAwal === "" ? null : parseNominal(rawAwal),
+            ketua: document.getElementById("bk-ketua").value.trim(),
+            bendahara: document.getElementById("bk-bendahara").value.trim(),
+            tempat: document.getElementById("bk-tempat").value.trim(),
+            tglLap: document.getElementById("bk-tgl").value,
+            honor: yc ? yc.config.honor : []
+          };
+
+          state.saving = true;
+          const btn = document.getElementById("book-submit-btn");
+          btn.disabled = true;
+          btn.textContent = "Menyimpan...";
+          try {
+            const action = newTahun === oldTahun ? "config.save" : "year.update";
+            const res = await apiCall(action, payload);
+            if (!res.ok) {
+              const msg = res.error === "Aksi tidak dikenal."
+                ? "Apps Script (Code.gs) belum memiliki aksi 'year.update' untuk mengubah tahun. Tambahkan di Code.gs lalu Deploy New version."
+                : res.error;
+              throw new Error(msg);
+            }
+            state.data = res.data;
+            state.calcs = computeAll(state.data);
+            saveCache(state.data);
+            state.selectedYear = newTahun;
+            closeSheet();
+            if (state.route.page === "tahun" && state.route.year === oldTahun && newTahun !== oldTahun) {
+              location.hash = "#buku-" + newTahun + (state.route.tab === "laporan" ? "-laporan" : "");
+            }
+            showToast("Perubahan buku tahun " + newTahun + " disimpan.");
+            renderApp();
+          } catch (err) {
+            showBookErr(err.message || "Gagal menyimpan perubahan buku.");
+            btn.disabled = false;
+            btn.textContent = "Simpan perubahan buku";
+          } finally {
+            state.saving = false;
           }
           return;
         }
