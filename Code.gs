@@ -6,7 +6,7 @@
  * 1. Buka script.google.com > proyek Anda > ganti seluruh isi Code.gs dengan kode ini.
  * 2. Jika belum pernah setup: pilih fungsi setup() lalu Jalankan.
  * 3. Untuk memasukkan data buku tahun 2025 dari laporan PDF: pilih fungsi seed2025() lalu Jalankan (cukup sekali).
- * 4. Pastikan Script properties memiliki CLIENT_ID dan PUBLIC_READ = true.
+ * 4. Pastikan Script properties memiliki PUBLIC_READ = true.
  * 5. Deploy > Manage deployments > Edit (ikon pensil) > Version: New version > Deploy.
  *    (Jika deploy baru: Execute as: Me, Who has access: Anyone / Siapa saja.)
  */
@@ -16,13 +16,28 @@ const SHEETS = {
   Transaksi:   ['id', 'tahun', 'seq', 'no_buku', 'tanggal', 'uraian', 'keterangan', 'jenis', 'masuk', 'keluar', 'dibuat_oleh', 'diubah'],
   Konfigurasi: ['tahun', 'saldo_awal', 'ketua', 'bendahara', 'tempat', 'tgl_laporan'],
   Honor:       ['id', 'tahun', 'urutan', 'nama', 'jumlah'],
-  Pengguna:    ['email', 'nama', 'peran', 'aktif'],
+  Pengguna:    ['email', 'nama', 'peran', 'aktif', 'kelola_akses'],
+  Aplikasi:    ['kunci', 'nilai'],
   Log:         ['waktu', 'email', 'aksi', 'detail']
 };
-const TEXT_COLS = { Transaksi: ['tanggal', 'uraian', 'keterangan', 'jenis', 'dibuat_oleh', 'diubah'], Konfigurasi: ['ketua', 'bendahara', 'tempat', 'tgl_laporan'], Honor: ['nama'], Pengguna: ['email', 'nama', 'peran'], Log: ['aksi', 'detail'] };
+const TEXT_COLS = {
+  Transaksi: ['tanggal', 'uraian', 'keterangan', 'jenis', 'dibuat_oleh', 'diubah'],
+  Konfigurasi: ['ketua', 'bendahara', 'tempat', 'tgl_laporan'],
+  Honor: ['nama'],
+  Pengguna: ['email', 'nama', 'peran'],
+  Aplikasi: ['kunci', 'nilai'],
+  Log: ['aksi', 'detail']
+};
 const MONEY_COLS = { Transaksi: ['masuk', 'keluar'], Konfigurasi: ['saldo_awal'], Honor: ['jumlah'] };
 const PERAN = ['Bendahara', 'Ketua', 'Pengurus', 'Pengelola Sistem'];
 const JENIS = ['k', 'in', 'out']; // k = warga meninggal, in = uang masuk lain, out = uang keluar lain
+const DEFAULT_APP = {
+  namaAplikasi: 'Kas Rukun Kematian',
+  subjudul: 'Dsn. Singgahan, Ds. Pelem',
+  kop1: 'LAPORAN KEUANGAN',
+  kop2: 'RUKUN KEMATIAN DSN. SINGGAHAN, DS. PELEM',
+  kop3: ''
+};
 
 /* ================= PEMASANGAN & SEED 2025 ================= */
 
@@ -52,14 +67,19 @@ function setup() {
   });
 
   const email = (Session.getEffectiveUser().getEmail() || Session.getActiveUser().getEmail() || '').toLowerCase();
-  if (email && !rows_('Pengguna').length) put_('Pengguna', { email: email, nama: 'Bendahara', peran: 'Bendahara', aktif: true });
+  if (email && !rows_('Pengguna').length) {
+    put_('Pengguna', { email: email, nama: 'Pengelola Sistem', peran: 'Pengelola Sistem', aktif: true, kelola_akses: true });
+  }
   if (!rows_('Konfigurasi').length) put_('Konfigurasi', { tahun: new Date().getFullYear(), saldo_awal: 0, ketua: '', bendahara: '', tempat: 'Pelem', tgl_laporan: '' });
+  if (!rows_('Aplikasi').length) {
+    Object.keys(DEFAULT_APP).forEach(function (k) { put_('Aplikasi', { kunci: k, nilai: DEFAULT_APP[k] }); });
+  }
 
   rebuildRingkasan_();
   const old = ss.getSheetByName('Sheet1') || ss.getSheetByName('Sheet 1') || ss.getSheetByName('Lembar1');
   if (old && old.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(old);
   Logger.log('Spreadsheet: ' + ss.getUrl());
-  Logger.log('Berikutnya: isi CLIENT_ID di Script properties, lalu Deploy sebagai Web app.');
+  Logger.log('Berikutnya: Deploy sebagai Web app (Execute as: Me, Who has access: Anyone / Siapa saja).');
 }
 
 /** Jalankan fungsi ini SEKALI di editor Apps Script untuk mengisi Buku Tahun 2025 sesuai laporan PDF. */
@@ -168,6 +188,10 @@ function doGet(e) {
       if (!publicRead_()) return json_({ ok: false, error: 'login' });
       return json_({ ok: true, data: readAll_(), user: null });
     }
+    if (a === 'user.list') {
+      if (!publicRead_()) return json_({ ok: false, error: 'login' });
+      return json_({ ok: true, users: readUsers_() });
+    }
     return json_({ ok: false, error: 'Aksi tidak dikenal.' });
   } catch (err) { return json_({ ok: false, error: msg_(err) }); }
 }
@@ -178,8 +202,23 @@ function doPost(e) {
   try { req = JSON.parse(e.postData.contents); } catch (_) { return json_({ ok: false, error: 'Format permintaan salah.' }); }
   const act = String(req.action || ''), p = req.payload || {};
   try {
-    const u = auth_(req.token);
+    if (act === 'auth.login') {
+      const loginEmail = String(p.email || req.token || '').trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(loginEmail)) {
+        return json_({ ok: false, error: 'Masukkan format email yang valid.' });
+      }
+      const matched = auth_(loginEmail);
+      if (!matched) {
+        return json_({ ok: false, error: 'Email "' + loginEmail + '" belum terdaftar atau nonaktif.' });
+      }
+      return json_({ ok: true, user: pub_(matched), data: readAll_() });
+    }
+    const u = auth_(req.token || req.email);
     if (act === 'me') return json_({ ok: true, user: u ? pub_(u) : null });
+    if (act === 'user.list') {
+      if (!u && !publicRead_()) return json_({ ok: false, error: 'login' });
+      return json_({ ok: true, users: readUsers_() });
+    }
     if (act === 'all') {
       if (!u && !publicRead_()) return json_({ ok: false, error: 'login' });
       return json_({ ok: true, data: readAll_(), user: u ? pub_(u) : null });
@@ -272,14 +311,29 @@ const H = {
     sheet_('Konfigurasi').deleteRow(c._row);
     rebuildRingkasan_();
   },
-  'user.list': function () { return { users: rows_('Pengguna').map(pub_) }; },
+  'user.list': function () { return { users: readUsers_() }; },
   'user.add': function (p, u) {
     need_(u);
     const email = String(p.email || '').trim().toLowerCase(), nama = str_(p.nama, 80);
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !nama) throw new Error('Isi nama dan email yang benar.');
     if (rows_('Pengguna').some(function (x) { return String(x.email).toLowerCase() === email; })) throw new Error('Email sudah terdaftar.');
-    put_('Pengguna', { email: email, nama: nama, peran: PERAN.indexOf(p.peran) >= 0 ? p.peran : 'Pengurus', aktif: true });
-    return { users: rows_('Pengguna').map(pub_) };
+    const targetPeran = PERAN.indexOf(p.peran) >= 0 ? p.peran : 'Pengurus';
+    if (targetPeran === 'Pengelola Sistem' && !isSystemManager_(u)) {
+      throw new Error('Hanya Pengelola Sistem yang boleh menetapkan peran Pengelola Sistem.');
+    }
+    const beriAkses = targetPeran === 'Pengelola Sistem' ? true : (isSystemManager_(u) ? Boolean(p.kelola_akses) : false);
+    put_('Pengguna', { email: email, nama: nama, peran: targetPeran, aktif: true, kelola_akses: beriAkses });
+    return { users: readUsers_() };
+  },
+  'user.delegate': function (p, u) {
+    if (!isSystemManager_(u)) throw new Error('Hanya Pengelola Sistem yang boleh mendelegasikan akses.');
+    const email = String(p.email || '').trim().toLowerCase();
+    const r = rows_('Pengguna').filter(function (x) { return String(x.email).toLowerCase() === email; })[0];
+    if (!r) throw new Error('Pengguna tidak ditemukan.');
+    if (isSystemManager_(r)) throw new Error('Pengelola Sistem sudah memiliki akses penuh.');
+    ensureSheetCols_('Pengguna');
+    set_('Pengguna', r._row, { kelola_akses: Boolean(p.kelola_akses) });
+    return { users: readUsers_() };
   },
   'user.remove': function (p, u) {
     need_(u);
@@ -287,38 +341,88 @@ const H = {
     if (email === u.email) throw new Error('Tidak bisa menghapus akun sendiri.');
     const r = rows_('Pengguna').filter(function (x) { return String(x.email).toLowerCase() === email; })[0];
     if (!r) throw new Error('Email tidak ditemukan.');
+    if (isSystemManager_(r) && !isSystemManager_(u)) {
+      throw new Error('Tidak dapat menghapus Pengelola Sistem.');
+    }
     sheet_('Pengguna').deleteRow(r._row);
-    return { users: rows_('Pengguna').map(pub_) };
+    return { users: readUsers_() };
+  },
+  'app.save': function (p, u) {
+    need_(u);
+    const appData = {
+      namaAplikasi: str_(p.namaAplikasi, 80) || DEFAULT_APP.namaAplikasi,
+      subjudul: str_(p.subjudul, 100),
+      kop1: str_(p.kop1, 100) || DEFAULT_APP.kop1,
+      kop2: str_(p.kop2, 120),
+      kop3: str_(p.kop3, 120)
+    };
+    const sh = ensureAppSheet_();
+    const existing = rows_('Aplikasi');
+    Object.keys(appData).forEach(function (k) {
+      const hit = existing.filter(function (x) { return String(x.kunci) === k; })[0];
+      if (hit) set_('Aplikasi', hit._row, { nilai: appData[k] });
+      else put_('Aplikasi', { kunci: k, nilai: appData[k] });
+    });
+    return { app: readApp_() };
   }
 };
 
-/* ================= AUTENTIKASI ================= */
+/* ================= AUTENTIKASI & HAK AKSES ================= */
 
-function auth_(token) {
-  if (!token) return null;
-  const clientId = prop_('CLIENT_ID');
-  if (!clientId) throw new Error('CLIENT_ID belum diisi di Script properties.');
-  const cache = CacheService.getScriptCache();
-  const key = 'tok_' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, token)).slice(0, 40);
-  let email = cache.get(key);
-  if (!email) {
-    const res = UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(token), { muteHttpExceptions: true });
-    if (res.getResponseCode() !== 200) return null;
-    const t = JSON.parse(res.getContentText());
-    const left = +t.exp - Math.floor(Date.now() / 1000);
-    if (t.aud !== clientId || String(t.email_verified) !== 'true' || left <= 0) return null;
-    email = String(t.email).toLowerCase();
-    cache.put(key, email, Math.min(300, left));
-  }
-  const u = rows_('Pengguna').filter(function (x) { return String(x.email).toLowerCase() === email && ['TRUE', 'YA', '1'].indexOf(String(x.aktif).toUpperCase()) >= 0; })[0];
+function isTruthy_(v) {
+  return v === true || ['TRUE', 'YA', '1'].indexOf(String(v).trim().toUpperCase()) >= 0;
+}
+
+function isSystemManager_(u) {
+  return Boolean(u && String(u.peran || '').trim().toLowerCase() === 'pengelola sistem');
+}
+
+function canManageAccess_(u) {
+  return Boolean(u && (isSystemManager_(u) || isTruthy_(u.kelola_akses)));
+}
+
+function auth_(emailOrToken) {
+  const email = String(emailOrToken || '').trim().toLowerCase();
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return null;
+  const u = rows_('Pengguna').filter(function (x) {
+    return String(x.email).trim().toLowerCase() === email && isTruthy_(x.aktif);
+  })[0];
   return u ? Object.assign({}, u, { email: email }) : null;
 }
+
 function need_(u) {
-  if (['Bendahara', 'Pengelola Sistem'].indexOf(u.peran) < 0) {
-    throw new Error('Hanya Bendahara atau Pengelola Sistem yang boleh mengelola email terdaftar.');
+  if (!canManageAccess_(u)) {
+    throw new Error('Hanya Pengelola Sistem atau pengguna yang diberi delegasi akses yang boleh melakukan aksi ini.');
   }
 }
-function pub_(u) { return { email: String(u.email).toLowerCase(), nama: u.nama, peran: u.peran }; }
+
+function pub_(u) {
+  return {
+    email: String(u.email).trim().toLowerCase(),
+    nama: String(u.nama || ''),
+    peran: String(u.peran || 'Pengurus'),
+    kelola_akses: isSystemManager_(u) || isTruthy_(u.kelola_akses)
+  };
+}
+
+function readUsers_() {
+  return rows_('Pengguna')
+    .filter(function (u) { return isTruthy_(u.aktif); })
+    .map(pub_);
+}
+
+function readApp_() {
+  const out = Object.assign({}, DEFAULT_APP);
+  const sh = ss_().getSheetByName('Aplikasi');
+  if (!sh) return out;
+  rows_('Aplikasi').forEach(function (r) {
+    const k = String(r.kunci || '').trim();
+    if (k && Object.prototype.hasOwnProperty.call(out, k)) {
+      out[k] = String(r.nilai == null ? '' : r.nilai);
+    }
+  });
+  return out;
+}
 
 /* ================= DATA ================= */
 
@@ -336,7 +440,7 @@ function readAll_() {
     return { id: r.id, tahun: +r.tahun, seq: +r.seq || 0, no: r.no_buku === '' ? null : +r.no_buku, tgl: d_(r.tanggal),
       uraian: String(r.uraian || ''), ket: String(r.keterangan || ''), jenis: r.jenis, masuk: +r.masuk || 0, keluar: +r.keluar || 0 };
   });
-  return { years: years, tx: tx };
+  return { years: years, tx: tx, users: readUsers_(), app: readApp_() };
 }
 
 function norm_(o, th) {
@@ -380,17 +484,46 @@ function ss_() {
   return _ss;
 }
 function sheet_(n) { const s = ss_().getSheetByName(n); if (!s) throw new Error('Sheet ' + n + ' belum ada. Jalankan setup().'); return s; }
+function ensureAppSheet_() {
+  const ss = ss_();
+  let sh = ss.getSheetByName('Aplikasi');
+  if (!sh) {
+    sh = ss.insertSheet('Aplikasi');
+    const heads = SHEETS.Aplikasi;
+    sh.getRange(1, 1, 1, heads.length).setValues([heads]).setFontWeight('bold').setBackground('#234e7a').setFontColor('#ffffff');
+    sh.setFrozenRows(1);
+    const rows = Math.max(sh.getMaxRows() - 1, 1);
+    (TEXT_COLS.Aplikasi || []).forEach(function (c) { sh.getRange(2, heads.indexOf(c) + 1, rows, 1).setNumberFormat('@'); });
+  }
+  return sh;
+}
+function ensureSheetCols_(name) {
+  const sh = sheet_(name), expected = SHEETS[name];
+  if (!expected) return sh;
+  const lastCol = Math.max(1, sh.getLastColumn());
+  const cur = sh.getRange(1, 1, 1, lastCol).getValues()[0].map(function (x) { return String(x || '').trim(); });
+  expected.forEach(function (col) {
+    if (cur.indexOf(col) < 0) {
+      const nextCol = sh.getLastColumn() + 1;
+      sh.getRange(1, nextCol).setValue(col).setFontWeight('bold').setBackground('#234e7a').setFontColor('#ffffff');
+      cur.push(col);
+    }
+  });
+  return sh;
+}
 function rows_(name) {
-  const v = sheet_(name).getDataRange().getValues(), h = v.shift();
+  const sh = sheet_(name), v = sh.getDataRange().getValues(), h = v.shift();
   return v.map(function (r, i) { const o = { _row: i + 2 }; h.forEach(function (k, j) { o[k] = r[j]; }); return o; })
     .filter(function (o) { return o[h[0]] !== '' && o[h[0]] !== null; });
 }
 function put_(name, obj) {
-  const sh = sheet_(name), h = SHEETS[name];
+  const sh = ensureSheetCols_(name);
+  const h = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
   sh.getRange(sh.getLastRow() + 1, 1, 1, h.length).setValues([h.map(function (k) { return obj[k] === undefined || obj[k] === null ? '' : obj[k]; })]);
 }
 function set_(name, row, obj) {
-  const sh = sheet_(name), h = SHEETS[name];
+  const sh = ensureSheetCols_(name);
+  const h = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
   Object.keys(obj).forEach(function (k) { const c = h.indexOf(k); if (c >= 0) sh.getRange(row, c + 1).setValue(obj[k]); });
 }
 function log_(email, aksi, detail) { try { put_('Log', { waktu: now_(), email: email, aksi: aksi, detail: detail }); } catch (_) {} }

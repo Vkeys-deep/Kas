@@ -30,8 +30,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-  <!-- Google Identity Services & Ekspor PDF -->
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <!-- Ekspor PDF -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js" defer></script>
 
@@ -1576,21 +1575,29 @@
          1. KONFIGURASI
       ===================================================================== */
       const API_URL = "https://script.google.com/macros/s/AKfycbyGwhdipnHA-HD7ig01EQr6N8gakUWo61gSrBsYDH4iPQNyUzMSI9P7jiuxFlbuJ7DcWA/exec";
-      const CLIENT_ID = "151432187620-s6mno68rdhojvlsre769v781ah7dnt35.apps.googleusercontent.com";    // Google OAuth Client ID untuk Google Sign-In
       const SANTUNAN = 600000; // santunan default per warga meninggal
 
       const CACHE_KEY = "krk_live_cache_v1";
       const DEMO_DB_KEY = "krk_demo_db_v1";
       const DEMO_USER_KEY = "krk_demo_user_v1";
-      const TOKEN_KEY = "krk_id_token_v1";
+      const AUTH_EMAIL_KEY = "krk_user_email_v1";
       const HIDE_BAL_KEY = "krk_hide_bal_v1";
       const THEME_KEY = "krk_theme_v1";
       const FONT_SCALE_KEY = "krk_font_scale_v1";
       const INVITE_DRAFT_KEY = "krk_invite_draft_v1";
+      const DEFAULT_APP_CFG = {
+        namaAplikasi: "Kas Rukun Kematian",
+        subjudul: "Dsn. Singgahan, Ds. Pelem",
+        kop1: "LAPORAN KEUANGAN",
+        kop2: "RUKUN KEMATIAN DSN. SINGGAHAN, DS. PELEM",
+        kop3: ""
+      };
 
-      // Hapus sisa data simulasi/cache lama agar hanya memuat data asli Apps Script
+      // Hapus sisa data simulasi/token Google lama agar hanya memakai login email & data asli Apps Script
       try {
         localStorage.removeItem("krk_cache_v1");
+        localStorage.removeItem("krk_id_token_v1");
+        sessionStorage.removeItem("krk_id_token_v1");
         localStorage.removeItem(DEMO_DB_KEY);
         localStorage.removeItem(DEMO_USER_KEY);
         sessionStorage.removeItem(DEMO_USER_KEY);
@@ -2034,27 +2041,28 @@
             }
 
             if (action === "user.list") {
-              return resolve({ ok: true, data: { years: db.years, tx: db.tx }, users: db.users });
+              return resolve({ ok: true, data: { years: db.years, tx: db.tx, users: db.users }, users: db.users });
             }
 
             if (action === "user.add") {
-              if (!canManageUsers(user)) return resolve({ ok: false, error: "Hanya Bendahara atau Pengelola Sistem yang boleh menambah pengguna." });
+              if (!canManageSystem(user)) return resolve({ ok: false, error: "Hanya Pengelola Sistem atau pengguna yang didelegasikan yang boleh menambah pengguna." });
               const em = String(p.email || "").trim().toLowerCase();
               const nm = String(p.nama || "").trim();
               if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em) || !nm) return resolve({ ok: false, error: "Isi nama dan email yang valid." });
               if (db.users.some(function (u) { return u.email === em; })) return resolve({ ok: false, error: "Email sudah terdaftar." });
-              db.users.push({ email: em, nama: nm, peran: p.peran || "Pengurus" });
+              const targetPeran = p.peran || "Pengurus";
+              db.users.push({ email: em, nama: nm, peran: targetPeran, kelola_akses: targetPeran === "Pengelola Sistem" || Boolean(p.kelola_akses) });
               saveDemoDB(db);
-              return resolve({ ok: true, data: { years: db.years, tx: db.tx }, users: db.users });
+              return resolve({ ok: true, data: { years: db.years, tx: db.tx, users: db.users }, users: db.users });
             }
 
             if (action === "user.remove") {
-              if (!canManageUsers(user)) return resolve({ ok: false, error: "Hanya Bendahara atau Pengelola Sistem yang boleh menghapus pengguna." });
+              if (!canManageSystem(user)) return resolve({ ok: false, error: "Hanya Pengelola Sistem atau pengguna yang didelegasikan yang boleh menghapus pengguna." });
               const target = String(p.email || "").toLowerCase();
               if (target === user.email) return resolve({ ok: false, error: "Tidak dapat menghapus akun sendiri." });
               db.users = db.users.filter(function (u) { return u.email !== target; });
               saveDemoDB(db);
-              return resolve({ ok: true, data: { years: db.years, tx: db.tx }, users: db.users });
+              return resolve({ ok: true, data: { years: db.years, tx: db.tx, users: db.users }, users: db.users });
             }
 
             return resolve({ ok: false, error: "Aksi tidak dikenal." });
@@ -2065,17 +2073,22 @@
       /* =====================================================================
          4. API CLIENT & CACHE LOKAL
       ===================================================================== */
-      function getToken() { return state.token || sessionStorage.getItem(TOKEN_KEY) || ""; }
-      function setToken(tok) {
-        state.token = tok || "";
-        if (tok) sessionStorage.setItem(TOKEN_KEY, tok);
-        else sessionStorage.removeItem(TOKEN_KEY);
+      function getAuthEmail() {
+        try { return state.authEmail || localStorage.getItem(AUTH_EMAIL_KEY) || ""; } catch (_) { return state.authEmail || ""; }
+      }
+      function setAuthEmail(em) {
+        const clean = String(em || "").trim().toLowerCase();
+        state.authEmail = clean;
+        try {
+          if (clean) localStorage.setItem(AUTH_EMAIL_KEY, clean);
+          else localStorage.removeItem(AUTH_EMAIL_KEY);
+        } catch (_) {}
       }
 
       async function apiCall(action, payload) {
         if (!API_URL) return demoApiCall(action, payload);
-        const token = getToken();
-        if (action === "all" && !token) {
+        const authEmail = getAuthEmail();
+        if (action === "all" && !authEmail) {
           const res = await fetch(API_URL + "?action=all");
           if (!res.ok) throw new Error("Gagal terhubung ke server.");
           return res.json();
@@ -2083,7 +2096,7 @@
         const res = await fetch(API_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: action, token: token, payload: payload || {} })
+          body: JSON.stringify({ action: action, token: authEmail, email: authEmail, payload: payload || {} })
         });
         if (!res.ok) throw new Error("Gagal terhubung ke server.");
         return res.json();
@@ -2099,10 +2112,30 @@
       /* =====================================================================
          5. STATE & MESIN AKUNTANSI
       ===================================================================== */
-      function canManageUsers(u) {
+      function isSystemManager(u) {
         if (!u || !u.peran) return false;
-        const p = String(u.peran).trim().toLowerCase();
-        return p === "bendahara" || p === "pengelola sistem";
+        return String(u.peran).trim().toLowerCase() === "pengelola sistem";
+      }
+
+      function canManageSystem(u) {
+        if (!u) return false;
+        return isSystemManager(u) || u.kelola_akses === true || String(u.kelola_akses).toUpperCase() === "TRUE";
+      }
+
+      function getAppConfig() {
+        const src = (state.data && state.data.app) || {};
+        return {
+          namaAplikasi: src.namaAplikasi || DEFAULT_APP_CFG.namaAplikasi,
+          subjudul: src.subjudul != null ? String(src.subjudul) : DEFAULT_APP_CFG.subjudul,
+          kop1: src.kop1 || DEFAULT_APP_CFG.kop1,
+          kop2: src.kop2 != null ? String(src.kop2) : DEFAULT_APP_CFG.kop2,
+          kop3: src.kop3 != null ? String(src.kop3) : ""
+        };
+      }
+
+      function updateDocumentBranding() {
+        const appCfg = getAppConfig();
+        document.title = appCfg.namaAplikasi + (appCfg.subjudul ? " — " + appCfg.subjudul : "");
       }
 
       const state = {
@@ -2112,12 +2145,12 @@
         hideBalance: localStorage.getItem(HIDE_BAL_KEY) === "1",
         theme: localStorage.getItem(THEME_KEY) || "auto",
         fontScale: localStorage.getItem(FONT_SCALE_KEY) || "normal",
-        data: { years: [], tx: [] },
+        data: { years: [], tx: [], users: [], app: Object.assign({}, DEFAULT_APP_CFG) },
         calcs: [],
         user: null,
         users: [],
         userListError: "",
-        token: "",
+        authEmail: "",
         selectedYear: null,
         chartMode: "saldo", // 'saldo' | 'masuk' | 'keluar' | 'iuran'
         filterType: "all",
@@ -2125,6 +2158,7 @@
         searchQuery: "",
         confirmOpenYear: false,
         configOpen: false,
+        appEditorOpen: false,
         invite: loadInviteDraft(),
         inviteOpen: { head: false, isi: true, foot: false },
         saving: false,
@@ -2441,11 +2475,13 @@
           yc.honorRows.forEach(function (h) { lines.push([h.no, '"' + h.nama.replace(/"/g, '""') + '"', h.jumlah, h.sisa].join(";")); });
           lines.push(["", "JUMLAH SELURUHNYA 31 DESEMBER " + yc.tahun, yc.totalHonor, yc.sisaDibawa].join(";"));
         }
+        const appCfg = getAppConfig();
+        const slug = String(appCfg.namaAplikasi || "Kas").replace(/[^\w]+/g, "_").replace(/^_+|_+$/g, "");
         const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = "Kas_Rukun_Kematian_" + yc.tahun + ".csv";
+        a.download = (slug || "Kas") + "_" + yc.tahun + ".csv";
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -2500,13 +2536,21 @@
           const doc = new window.jspdf.jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
           const fontName = await registerPoppinsPDF(doc);
 
+          const appCfg = getAppConfig();
           doc.setFont(fontName, "bold");
           doc.setTextColor(17, 24, 39);
           doc.setFontSize(11.5);
-          doc.text("LAPORAN KEUANGAN", 105, 13, { align: "center" });
-          doc.text("RUKUN KEMATIAN DSN. SINGGAHAN, DS. PELEM", 105, 18.2, { align: "center" });
+          let headY = 13;
+          if (appCfg.kop1) { doc.text(appCfg.kop1, 105, headY, { align: "center" }); headY += 5.2; }
+          if (appCfg.kop2) { doc.text(appCfg.kop2, 105, headY, { align: "center" }); headY += 5.2; }
+          if (appCfg.kop3) {
+            doc.setFontSize(9.5);
+            doc.text(appCfg.kop3, 105, headY, { align: "center" });
+            headY += 4.8;
+          }
           doc.setFontSize(9.5);
-          doc.text("PERIODE 1 JANUARI - 31 DESEMBER " + yc.tahun, 105, 23.4, { align: "center" });
+          doc.text("PERIODE 1 JANUARI - 31 DESEMBER " + yc.tahun, 105, headY, { align: "center" });
+          const tableStartY = headY + 4.1;
 
           const body1 = [
             [
@@ -2539,7 +2583,7 @@
           ]);
 
           doc.autoTable({
-            startY: 27.5,
+            startY: tableStartY,
             margin: { left: 13, right: 13, top: 12, bottom: 12 },
             head: [["No Buku", "Tanggal", "Nama Almarhum", "Dana Masuk", "Dana Keluar", "SISA"]],
             body: body1,
@@ -2636,7 +2680,8 @@
           doc.setFont(fontName, "bold");
           doc.text(cfg.ketua || "..............................", 54, curY + 21, { align: "center" });
           doc.text(cfg.bendahara || "..............................", 156, curY + 21, { align: "center" });
-          doc.save("Laporan_Kas_Rukun_Kematian_" + yc.tahun + ".pdf");
+          const slug = String(appCfg.namaAplikasi || "Laporan_Kas").replace(/[^\w]+/g, "_").replace(/^_+|_+$/g, "");
+          doc.save("Laporan_" + (slug || "Kas") + "_" + yc.tahun + ".pdf");
           showToast("Laporan PDF tahun " + yc.tahun + " dibuat.");
         } catch (err) {
           showToast("Gagal membuat PDF: " + (err && err.message ? err.message : "coba lagi."));
@@ -2802,8 +2847,10 @@
       async function shareReport(tahun) {
         const yc = getYearCalc(tahun);
         if (!yc) return;
+        const appCfg = getAppConfig();
+        const titleTxt = appCfg.namaAplikasi + (appCfg.subjudul ? " " + appCfg.subjudul : "");
         const summary =
-          "Laporan Kas Rukun Kematian Dsn. Singgahan, Ds. Pelem Tahun " + yc.tahun + "\n" +
+          "Laporan " + titleTxt + " Tahun " + yc.tahun + "\n" +
           "Saldo Awal: " + rupiah(yc.saldoAwal) + "\n" +
           "Dana Masuk: " + rupiah(yc.totalMasuk) + "\n" +
           "Dana Keluar: " + rupiah(yc.totalKeluar) + "\n" +
@@ -2811,7 +2858,7 @@
           "Total Honor: " + rupiah(yc.totalHonor) + "\n" +
           "Sisa Dibawa ke " + (yc.tahun + 1) + ": " + rupiah(yc.sisaDibawa);
         if (navigator.share) {
-          try { await navigator.share({ title: "Laporan Kas Rukun Kematian " + yc.tahun, text: summary }); return; } catch (_) {}
+          try { await navigator.share({ title: "Laporan " + appCfg.namaAplikasi + " " + yc.tahun, text: summary }); return; } catch (_) {}
         }
         if (navigator.clipboard && navigator.clipboard.writeText) {
           await navigator.clipboard.writeText(summary);
@@ -3289,12 +3336,18 @@
             '</table>'
           : '<p style="font-size:11.5px;color:#6b7280;font-style:italic;margin:8px 0 14px">Daftar honor petugas belum diisi.</p>';
 
+        const appCfg = getAppConfig();
+        const kopHeadingHtml = [appCfg.kop1, appCfg.kop2, appCfg.kop3]
+          .filter(function (line) { return String(line || "").trim() !== ""; })
+          .map(function (line) { return esc(line); })
+          .join("<br>");
+
         const paperHtml =
           '<div class="t-caption no-print" style="margin-bottom:-6px">Geser tabel ke samping untuk membaca seluruh kolom laporan</div>' +
           '<div class="report-scroll">' +
             '<article class="report-paper">' +
               '<div class="report-heading">' +
-                '<h2>LAPORAN KEUANGAN<br>RUKUN KEMATIAN DSN. SINGGAHAN, DS. PELEM</h2>' +
+                '<h2>' + (kopHeadingHtml || 'LAPORAN KEUANGAN') + '</h2>' +
                 '<p>PERIODE 1 JANUARI - 31 DESEMBER ' + yc.tahun + '</p>' +
               '</div>' +
               '<table class="report-table">' +
@@ -3376,6 +3429,9 @@
       }
 
       function renderAkun() {
+        const canManage = canManageSystem(state.user);
+        const isSysMgr = isSystemManager(state.user);
+        const appCfg = getAppConfig();
         let authCard = "";
         if (!API_URL) {
           const db = getDemoDB();
@@ -3383,7 +3439,7 @@
           authCard =
             '<section class="card">' +
               '<div class="card-head"><h2 class="t-section" style="margin:0">Mode Demo Lokal</h2><span class="t-caption">Simulasi peran</span></div>' +
-              '<p class="t-body" style="color:var(--text-secondary);margin:0 0 12px">Pilih akun contoh di bawah untuk menguji hak akses Bendahara, Ketua, atau Tamu sebelum menghubungkan ke Google Sheets:</p>' +
+              '<p class="t-body" style="color:var(--text-secondary);margin:0 0 12px">Pilih akun contoh di bawah untuk menguji hak akses sebelum menghubungkan ke Google Sheets:</p>' +
               '<div class="kv-list">' +
                 db.users.map(function (u) {
                   const active = curEmail === u.email;
@@ -3395,15 +3451,23 @@
         } else {
           authCard =
             '<section class="card">' +
-              '<div class="card-head"><h2 class="t-section" style="margin:0">Akun Pengurus</h2><span class="t-caption">Google Sign-In</span></div>' +
+              '<div class="card-head"><h2 class="t-section" style="margin:0">Akun Pengurus</h2><span class="t-caption">Login Email</span></div>' +
               (state.user
                 ? '<div class="kv-list" style="margin-bottom:14px">' +
                     '<div class="kv-row"><span>Nama</span><strong>' + esc(state.user.nama) + '</strong></div>' +
                     '<div class="kv-row"><span>Email</span><span>' + esc(state.user.email) + '</span></div>' +
                     '<div class="kv-row"><span>Peran</span><strong class="c-brand">' + esc(state.user.peran) + '</strong></div>' +
+                    (canManage
+                      ? '<div class="kv-row"><span>Akses Sistem</span><strong class="c-in">' + (isSysMgr ? "Pengelola Utama" : "Didelegasikan") + '</strong></div>'
+                      : '') +
                   '</div>' +
                   '<button type="button" class="btn btn-secondary" style="width:100%" data-action="logout">Keluar</button>'
-                : '<p class="t-body" style="color:var(--text-secondary);margin:0 0 12px">Masuk dengan email Google yang terdaftar di sheet Pengguna untuk mencatat atau mengubah buku kas.</p><div id="gsi-btn-slot"></div>') +
+                : '<form id="form-email-login">' +
+                    '<p class="t-body" style="color:var(--text-secondary);margin:0 0 12px">Tulis email yang terdaftar pada daftar anggota di bawah untuk masuk sebagai pengurus.</p>' +
+                    '<div class="field"><label class="label" for="login-email">Email Terdaftar</label><input id="login-email" class="input" type="email" required autocomplete="email" placeholder="contoh@gmail.com" value="' + esc(getAuthEmail()) + '"/></div>' +
+                    '<div id="login-err" class="notice-bar error" style="display:none;margin-bottom:12px"></div>' +
+                    '<button type="submit" class="btn btn-primary" id="login-submit-btn" style="width:100%"' + (state.saving ? ' disabled' : '') + '>' + (state.saving ? "Memeriksa..." : "Masuk") + '</button>' +
+                  '</form>') +
             '</section>';
         }
 
@@ -3421,38 +3485,92 @@
             '</section>';
         }
 
-        let usersCard = "";
-        if (state.user) {
-          const canManage = canManageUsers(state.user);
-          const listHtml = state.users.length
-            ? state.users.map(function (u) {
-                const isSelf = u.email === state.user.email;
-                return (
-                  '<div class="tx-item">' +
-                    '<div class="tx-squircle k" style="background:var(--brand-soft);color:var(--brand)">' + svgIcon("shield", 19) + '</div>' +
-                    '<div class="tx-info"><div class="tx-title">' + esc(u.nama) + ' · <span class="c-brand">' + esc(u.peran) + '</span></div><div class="tx-meta">' + esc(u.email) + '</div></div>' +
-                    (canManage && !isSelf
+        const listHtml = state.users.length
+          ? state.users.map(function (u) {
+              const isSelf = Boolean(state.user && u.email === state.user.email);
+              const uIsSys = isSystemManager(u);
+              const uHasAccess = uIsSys || u.kelola_akses === true || String(u.kelola_akses).toUpperCase() === "TRUE";
+              const canDel = canManage && !isSelf && (isSysMgr || !uIsSys);
+              const canDelegate = isSysMgr && !uIsSys && !isSelf;
+
+              return (
+                '<div class="tx-item">' +
+                  '<div class="tx-squircle k" style="background:var(--brand-soft);color:var(--brand)">' + svgIcon("shield", 19) + '</div>' +
+                  '<div class="tx-info">' +
+                    '<div class="tx-title">' + esc(u.nama) + ' · <span class="c-brand">' + esc(u.peran) + '</span>' +
+                      (uHasAccess ? ' <span class="t-caption c-in" style="font-weight:700">(' + (uIsSys ? "Pengelola" : "Delegasi Akses") + ')</span>' : '') +
+                    '</div>' +
+                    '<div class="tx-meta">' + esc(u.email) + '</div>' +
+                  '</div>' +
+                  '<div style="display:flex;align-items:center;gap:6px;flex-shrink:0">' +
+                    (canDelegate
+                      ? '<button type="button" class="btn ' + (uHasAccess ? 'btn-primary' : 'btn-secondary') + '" style="min-height:40px;padding:6px 10px;font-size:12px" data-delegate-user="' + esc(u.email) + '" data-next="' + (uHasAccess ? "0" : "1") + '">' + (uHasAccess ? "Cabut Akses" : "Beri Akses") + '</button>'
+                      : '') +
+                    (canDel
                       ? '<button type="button" class="icon-btn c-out" data-rm-user="' + esc(u.email) + '" aria-label="Hapus ' + esc(u.email) + '">' + svgIcon("trash", 18) + '</button>'
                       : '') +
-                  '</div>'
-                );
-              }).join("")
-            : '<div class="empty-state" style="padding:16px">' + esc(state.userListError || "Belum ada anggota terdaftar yang ditampilkan.") + '</div>';
+                  '</div>' +
+                '</div>'
+              );
+            }).join("")
+          : '<div class="empty-state" style="padding:16px">' + esc(state.userListError || "Belum ada anggota terdaftar.") + '</div>';
 
-          const addFormHtml = canManage
-            ? '<form id="form-add-user" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">' +
-                '<div class="t-section" style="margin-bottom:10px">Tambah pengurus terdaftar</div>' +
-                '<div class="field"><label class="label" for="u-nama">Nama Lengkap</label><input id="u-nama" class="input" type="text" required placeholder="Contoh: Bpk. Sutrisno"/></div>' +
-                '<div class="field"><label class="label" for="u-email">Email Google</label><input id="u-email" class="input" type="email" required placeholder="nama@gmail.com"/></div>' +
-                '<div class="field"><label class="label" for="u-peran">Peran</label><select id="u-peran" class="select"><option value="Pengurus">Pengurus</option><option value="Ketua">Ketua</option><option value="Bendahara">Bendahara</option><option value="Pengelola Sistem">Pengelola Sistem</option></select></div>' +
-                '<button type="submit" class="btn btn-primary" style="width:100%"' + (state.saving ? ' disabled' : '') + '>' + (state.saving ? "Menambahkan..." : "Tambah pengguna") + '</button>' +
-              '</form>'
-            : '';
+        const addFormHtml = canManage
+          ? '<form id="form-add-user" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">' +
+              '<div class="t-section" style="margin-bottom:10px">Tambah pengurus terdaftar</div>' +
+              '<div class="field"><label class="label" for="u-nama">Nama Lengkap</label><input id="u-nama" class="input" type="text" required placeholder="Contoh: Bpk. Sutrisno"/></div>' +
+              '<div class="field"><label class="label" for="u-email">Email Terdaftar</label><input id="u-email" class="input" type="email" required placeholder="nama@gmail.com"/></div>' +
+              '<div class="field"><label class="label" for="u-peran">Peran</label><select id="u-peran" class="select">' +
+                '<option value="Pengurus">Pengurus</option>' +
+                '<option value="Ketua">Ketua</option>' +
+                '<option value="Bendahara">Bendahara</option>' +
+                (isSysMgr ? '<option value="Pengelola Sistem">Pengelola Sistem</option>' : '') +
+              '</select></div>' +
+              (isSysMgr
+                ? '<label style="display:flex;align-items:center;gap:10px;margin:2px 0 14px;font-size:13.5px;font-weight:600;color:var(--text-secondary);cursor:pointer">' +
+                    '<input id="u-delegasi" type="checkbox" style="width:18px;height:18px;accent-color:var(--brand)"/>' +
+                    '<span>Delegasikan akses kelola pengguna & pengaturan sistem</span>' +
+                  '</label>'
+                : '') +
+              '<button type="submit" class="btn btn-primary" style="width:100%"' + (state.saving ? ' disabled' : '') + '>' + (state.saving ? "Menambahkan..." : "Tambah pengguna") + '</button>' +
+            '</form>'
+          : '';
 
-          usersCard =
+        const usersCard =
+          '<section class="card">' +
+            '<div class="card-head"><h2 class="t-section" style="margin:0">Pengguna terdaftar</h2><span class="t-caption">' + (canManage ? "Kelola akses" : state.users.length + " anggota") + '</span></div>' +
+            listHtml + addFormHtml +
+          '</section>';
+
+        let systemCard = "";
+        if (canManage) {
+          const isAppOpen = Boolean(state.appEditorOpen);
+          systemCard =
             '<section class="card">' +
-              '<div class="card-head"><h2 class="t-section" style="margin:0">Pengguna terdaftar</h2><span class="t-caption">' + (canManage ? "Kelola akses" : "Semua anggota") + '</span></div>' +
-              listHtml + addFormHtml +
+              '<button type="button" class="accordion-btn" data-action="toggle-app-editor" aria-expanded="' + (isAppOpen ? "true" : "false") + '">' +
+                '<div style="min-width:0">' +
+                  '<div class="t-section">Identitas Aplikasi & Kop Laporan</div>' +
+                  '<div class="t-caption" style="margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(appCfg.namaAplikasi) + (appCfg.subjudul ? ' · ' + esc(appCfg.subjudul) : '') + '</div>' +
+                '</div>' +
+                '<span style="display:inline-flex;align-items:center;gap:6px;flex-shrink:0">' +
+                  '<span class="t-caption c-brand" style="font-weight:700">' + (isAppOpen ? "Tutup" : "Ubah") + '</span>' +
+                  '<span class="accordion-chevron">' + svgIcon("chevronDown", 18) + '</span>' +
+                '</span>' +
+              '</button>' +
+              (isAppOpen
+                ? '<form id="form-app-cfg" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">' +
+                    '<p class="t-caption" style="margin:0 0 12px">Ubah nama header aplikasi, wilayah, dan kop laporan keuangan agar sesuai dengan organisasi Anda.</p>' +
+                    '<div class="field"><label class="label" for="app-nama">Nama Header Aplikasi</label><input id="app-nama" class="input" type="text" required value="' + esc(appCfg.namaAplikasi) + '" placeholder="Kas Rukun Kematian"/></div>' +
+                    '<div class="field"><label class="label" for="app-sub">Subjudul / Wilayah Header</label><input id="app-sub" class="input" type="text" value="' + esc(appCfg.subjudul) + '" placeholder="Dsn. Singgahan, Ds. Pelem"/></div>' +
+                    '<div class="field"><label class="label" for="app-kop1">Kop Laporan Baris 1</label><input id="app-kop1" class="input" type="text" required value="' + esc(appCfg.kop1) + '" placeholder="LAPORAN KEUANGAN"/></div>' +
+                    '<div class="field"><label class="label" for="app-kop2">Kop Laporan Baris 2</label><input id="app-kop2" class="input" type="text" value="' + esc(appCfg.kop2) + '" placeholder="RUKUN KEMATIAN DSN. SINGGAHAN, DS. PELEM"/></div>' +
+                    '<div class="field"><label class="label" for="app-kop3">Kop Laporan Baris 3 (Opsional)</label><input id="app-kop3" class="input" type="text" value="' + esc(appCfg.kop3) + '" placeholder="Alamat / keterangan tambahan"/></div>' +
+                    '<div class="btn-row">' +
+                      '<button type="submit" class="btn btn-primary"' + (state.saving ? ' disabled' : '') + '>' + (state.saving ? "Menyimpan..." : "Simpan identitas") + '</button>' +
+                      '<button type="button" class="btn btn-secondary" data-action="reset-app-cfg">Reset Default</button>' +
+                    '</div>' +
+                  '</form>'
+                : '') +
             '</section>';
         }
 
@@ -3489,7 +3607,7 @@
             '</div>' +
           '</section>';
 
-        return renderStatusBanner() + authCard + profileCard + usersCard + settingsCard;
+        return renderStatusBanner() + authCard + profileCard + usersCard + systemCard + settingsCard;
       }
 
       function renderInvitePaperHTML(inv) {
@@ -3909,21 +4027,23 @@
             : "@page { size: A4 portrait; margin: 11mm 13mm; }";
         }
 
+        updateDocumentBranding();
+        const appCfg = getAppConfig();
         const topbar = document.getElementById("topbar");
         let leftHtml = "";
         if (r.page === "tahun") {
           leftHtml =
             '<a href="#buku" class="icon-btn" aria-label="Kembali ke Buku Kas">' + svgIcon("back", 22) + '</a>' +
-            '<div style="min-width:0"><h1 class="t-title" style="margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Buku Kas ' + r.year + '</h1><div class="t-caption">Dsn. Singgahan, Ds. Pelem</div></div>';
+            '<div style="min-width:0"><h1 class="t-title" style="margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Buku Kas ' + r.year + '</h1><div class="t-caption">' + esc(appCfg.subjudul) + '</div></div>';
         } else if (r.page === "undangan") {
           leftHtml =
             '<a href="#beranda" class="icon-btn" aria-label="Kembali ke Beranda">' + svgIcon("back", 22) + '</a>' +
             '<div style="min-width:0"><h1 class="t-title" style="margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Buat Undangan</h1><div class="t-caption">Format Resmi Rukun Kematian & Qurban</div></div>';
         } else {
-          const subMap = { beranda: "Dsn. Singgahan, Ds. Pelem", buku: "Arsip Buku Tahunan", rekap: "Perbandingan Antar Tahun", akun: "Pengurus & Hak Akses" };
+          const subMap = { beranda: appCfg.subjudul, buku: "Arsip Buku Tahunan", rekap: "Perbandingan Antar Tahun", akun: "Pengurus & Hak Akses" };
           leftHtml =
             '<div class="brand-mark" aria-hidden="true">' + svgIcon("book", 20) + '</div>' +
-            '<div style="min-width:0"><h1 class="t-title" style="margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Kas Rukun Kematian</h1><div class="t-caption">' + esc(subMap[r.page] || "") + '</div></div>';
+            '<div style="min-width:0"><h1 class="t-title" style="margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(appCfg.namaAplikasi) + '</h1><div class="t-caption">' + esc(subMap[r.page] || "") + '</div></div>';
         }
 
         const initial = state.user ? state.user.nama.trim().slice(0, 2).toUpperCase() : "TM";
@@ -3958,44 +4078,10 @@
         const showFab = Boolean(state.user && state.calcs.length && !state.loading && r.page !== "undangan");
         fab.hidden = !showFab;
         fab.style.display = showFab ? "inline-flex" : "none";
-
-        if (r.page === "akun" && API_URL && !state.user) mountGoogleSignIn();
       }
 
       /* =====================================================================
-         11. GOOGLE SIGN-IN (Google Identity Services)
-      ===================================================================== */
-      function mountGoogleSignIn() {
-        const slot = document.getElementById("gsi-btn-slot");
-        if (!slot) return;
-        if (!CLIENT_ID) {
-          slot.innerHTML = '<div class="notice-bar">CLIENT_ID belum diisi di bagian KONFIGURASI index.html.</div>';
-          return;
-        }
-        if (window.google && window.google.accounts && window.google.accounts.id) {
-          window.google.accounts.id.initialize({ client_id: CLIENT_ID, callback: handleGoogleCredential });
-          window.google.accounts.id.renderButton(slot, { theme: "outline", size: "large", width: 280, text: "signin_with" });
-        } else {
-          slot.innerHTML = '<div class="t-caption">Memuat layanan Google Sign-In...</div>';
-          setTimeout(mountGoogleSignIn, 400);
-        }
-      }
-
-      async function handleGoogleCredential(resp) {
-        if (!resp || !resp.credential) return;
-        setToken(resp.credential);
-        await loadAllData();
-        if (!state.user) {
-          showToast("Email Google Anda belum terdaftar di sheet Pengguna.");
-          setToken("");
-        } else {
-          showToast("Selamat datang, " + state.user.nama + ".");
-        }
-        renderApp();
-      }
-
-      /* =====================================================================
-         12. MUAT DATA & EVENT HANDLERS
+         11. MUAT DATA & EVENT HANDLERS
       ===================================================================== */
       async function loadAllData() {
         state.loading = true;
@@ -4006,13 +4092,18 @@
         try {
           const res = await apiCall("all");
           if (!res || !res.ok) throw new Error((res && res.error) || "Gagal memuat data.");
-          state.data = res.data || { years: [], tx: [] };
+          state.data = res.data || { years: [], tx: [], users: [], app: Object.assign({}, DEFAULT_APP_CFG) };
           state.user = res.user || null;
+          if (!state.user && getAuthEmail()) {
+            setAuthEmail("");
+          }
           state.calcs = computeAll(state.data);
           saveCache(state.data);
 
           state.userListError = "";
-          if (state.user) {
+          if (Array.isArray(state.data.users)) {
+            state.users = state.data.users;
+          } else {
             try {
               const uRes = await apiCall("user.list");
               if (uRes && uRes.ok) {
@@ -4024,13 +4115,12 @@
             } catch (_) {
               state.users = [];
             }
-          } else {
-            state.users = [];
           }
         } catch (err) {
           const cached = loadCache();
           if (cached && cached.data) {
             state.data = cached.data;
+            if (Array.isArray(cached.data.users)) state.users = cached.data.users;
             state.calcs = computeAll(state.data);
             state.staleCache = true;
           } else {
@@ -4326,6 +4416,26 @@
             }
             return;
           }
+          if (act === "toggle-app-editor") {
+            if (!canManageSystem(state.user)) return;
+            state.appEditorOpen = !state.appEditorOpen;
+            return renderApp();
+          }
+          if (act === "reset-app-cfg") {
+            if (!canManageSystem(state.user) || state.saving) return;
+            const nEl = document.getElementById("app-nama");
+            const sEl = document.getElementById("app-sub");
+            const k1El = document.getElementById("app-kop1");
+            const k2El = document.getElementById("app-kop2");
+            const k3El = document.getElementById("app-kop3");
+            if (nEl) nEl.value = DEFAULT_APP_CFG.namaAplikasi;
+            if (sEl) sEl.value = DEFAULT_APP_CFG.subjudul;
+            if (k1El) k1El.value = DEFAULT_APP_CFG.kop1;
+            if (k2El) k2El.value = DEFAULT_APP_CFG.kop2;
+            if (k3El) k3El.value = DEFAULT_APP_CFG.kop3;
+            showToast("Isian dikembalikan ke default. Ketuk Simpan identitas untuk menerapkan.");
+            return;
+          }
           if (act === "add-honor") {
             if (!state.user) return;
             const box = document.getElementById("honor-list-editor");
@@ -4344,10 +4454,10 @@
           if (act === "rm-honor") { if (!state.user) return; const row = actBtn.closest(".honor-edit-row"); if (row) row.remove(); return; }
           if (act === "logout") {
             if (!API_URL) setDemoUserEmail("");
-            else setToken("");
+            else setAuthEmail("");
             state.user = null;
-            state.users = [];
             state.configOpen = false;
+            state.appEditorOpen = false;
             showToast("Anda keluar ke mode baca saja.");
             renderApp();
             return;
@@ -4362,9 +4472,32 @@
           return;
         }
 
+        const delgBtn = e.target.closest("[data-delegate-user]");
+        if (delgBtn && !state.saving) {
+          if (!isSystemManager(state.user)) return;
+          const targetEmail = delgBtn.getAttribute("data-delegate-user");
+          const nextAccess = delgBtn.getAttribute("data-next") === "1";
+          state.saving = true;
+          delgBtn.disabled = true;
+          try {
+            const res = await apiCall("user.delegate", { email: targetEmail, kelola_akses: nextAccess });
+            if (!res.ok) throw new Error(res.error);
+            state.users = res.users || (res.data && res.data.users) || state.users;
+            if (state.data) state.data.users = state.users;
+            saveCache(state.data);
+            showToast(nextAccess ? "Akses pengelola diberikan." : "Delegasi akses dicabut.");
+          } catch (err) {
+            showToast(err.message || "Gagal memperbarui delegasi akses.");
+          } finally {
+            state.saving = false;
+            renderApp();
+          }
+          return;
+        }
+
         const rmUserBtn = e.target.closest("[data-rm-user]");
         if (rmUserBtn && !state.saving) {
-          if (!state.user) return;
+          if (!canManageSystem(state.user)) return;
           const email = rmUserBtn.getAttribute("data-rm-user");
           if (rmUserBtn.getAttribute("data-confirmed") !== "1") {
             rmUserBtn.setAttribute("data-confirmed", "1");
@@ -4376,7 +4509,9 @@
           try {
             const res = await apiCall("user.remove", { email: email });
             if (!res.ok) throw new Error(res.error);
-            state.users = res.users || [];
+            state.users = res.users || (res.data && res.data.users) || [];
+            if (state.data) state.data.users = state.users;
+            saveCache(state.data);
             showToast("Pengguna dihapus.");
             renderApp();
           } catch (err) {
@@ -4652,22 +4787,101 @@
           return;
         }
 
+        if (e.target.id === "form-email-login") {
+          e.preventDefault();
+          if (state.saving) return;
+          const emailInp = document.getElementById("login-email");
+          const errBox = document.getElementById("login-err");
+          const btn = document.getElementById("login-submit-btn");
+          const emailVal = emailInp ? emailInp.value.trim().toLowerCase() : "";
+          if (errBox) errBox.style.display = "none";
+
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
+            if (errBox) { errBox.textContent = "Masukkan format email yang valid."; errBox.style.display = "flex"; }
+            return;
+          }
+
+          state.saving = true;
+          if (btn) { btn.disabled = true; btn.textContent = "Memeriksa..."; }
+          try {
+            const res = await apiCall("auth.login", { email: emailVal });
+            if (!res || !res.ok || !res.user) {
+              throw new Error((res && res.error) || "Email belum terdaftar atau tidak aktif.");
+            }
+            setAuthEmail(res.user.email || emailVal);
+            state.user = res.user;
+            if (res.data) {
+              state.data = res.data;
+              if (Array.isArray(res.data.users)) state.users = res.data.users;
+              state.calcs = computeAll(state.data);
+              saveCache(state.data);
+            }
+            showToast("Selamat datang, " + state.user.nama + ".");
+            renderApp();
+          } catch (err) {
+            const msg = (err && err.message) || "Gagal masuk dengan email.";
+            if (errBox) { errBox.textContent = msg; errBox.style.display = "flex"; }
+            else showToast(msg);
+          } finally {
+            state.saving = false;
+            if (btn && !state.user) { btn.disabled = false; btn.textContent = "Masuk"; }
+          }
+          return;
+        }
+
+        if (e.target.id === "form-app-cfg") {
+          e.preventDefault();
+          if (!canManageSystem(state.user) || state.saving) return;
+          const payloadApp = {
+            namaAplikasi: document.getElementById("app-nama").value.trim() || DEFAULT_APP_CFG.namaAplikasi,
+            subjudul: document.getElementById("app-sub").value.trim(),
+            kop1: document.getElementById("app-kop1").value.trim() || DEFAULT_APP_CFG.kop1,
+            kop2: document.getElementById("app-kop2").value.trim(),
+            kop3: document.getElementById("app-kop3").value.trim()
+          };
+          state.saving = true;
+          renderApp();
+          try {
+            const res = await apiCall("app.save", payloadApp);
+            if (!res.ok) throw new Error(res.error);
+            if (res.data) {
+              state.data = res.data;
+              state.calcs = computeAll(state.data);
+            }
+            if (res.app) state.data.app = res.app;
+            saveCache(state.data);
+            state.appEditorOpen = false;
+            showToast("Identitas aplikasi & kop laporan disimpan.");
+          } catch (err) {
+            showToast(err.message || "Gagal menyimpan identitas aplikasi.");
+          } finally {
+            state.saving = false;
+            renderApp();
+          }
+          return;
+        }
+
         if (e.target.id === "form-add-user") {
           e.preventDefault();
-          if (!state.user || state.saving) return;
+          if (!canManageSystem(state.user) || state.saving) return;
           const namaU = document.getElementById("u-nama").value.trim();
           const emailU = document.getElementById("u-email").value.trim().toLowerCase();
           const peranU = document.getElementById("u-peran").value;
+          const delegEl = document.getElementById("u-delegasi");
+          const delegU = delegEl ? Boolean(delegEl.checked) : false;
           state.saving = true;
           renderApp();
           try {
             const res = await apiCall("user.add", {
               nama: namaU,
               email: emailU,
-              peran: peranU
+              peran: peranU,
+              kelola_akses: delegU
             });
             if (!res.ok) throw new Error(res.error);
-            state.users = res.users || [];
+            state.users = res.users || (res.data && res.data.users) || [];
+            if (state.data) state.data.users = state.users;
+            saveCache(state.data);
             showToast("Pengguna baru ditambahkan.");
           } catch (err) {
             showToast(err.message || "Gagal menambah pengguna.");
