@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Kas Rukun Kematian — Dsn. Singgahan, Ds. Pelem</title>
-  <meta name="description" content="Pembukuan kas Rukun Kematian Dsn. Singgahan, Ds. Pelem — ringkasan arus kas, analitik keuangan, buku kas tahunan, dan laporan PDF/CSV siap cetak." />
-  <meta property="og:title" content="Kas Rukun Kematian — Dsn. Singgahan, Ds. Pelem" />
-  <meta property="og:description" content="Pembukuan kas Rukun Kematian Dsn. Singgahan, Ds. Pelem yang transparan, rapi, dan akuntabel." />
+  <title>Kas Rukun Kematian — Pembukuan Kas &amp; Undangan</title>
+  <meta name="description" content="Pembukuan kas Rukun Kematian — ringkasan arus kas, analitik keuangan, buku kas tahunan, undangan resmi, dan laporan PDF/CSV siap cetak." />
+  <meta property="og:title" content="Kas Rukun Kematian" />
+  <meta property="og:description" content="Pembukuan kas Rukun Kematian yang transparan, rapi, dan akuntabel." />
   <meta property="og:type" content="website" />
   <meta name="theme-color" id="meta-theme-color" content="#f3f5f8" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23102a4c'/%3E%3Cpath d='M20 18h24v28H20z' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M27 26h10M27 33h10M27 40h6' stroke='%235eead4' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231d63dc'/%3E%3Cpath d='M20 18h24v28H20z' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M27 26h10M27 33h10M27 40h6' stroke='%2393c5fd' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" />
   <script>
     (function () {
       try {
@@ -56,10 +56,11 @@
       --border-strong: #cbd5e1;
 
       /* Warna Fungsional */
-      --brand: #102a4c;
-      --brand-2: #1d4477;
+      --brand: #1d63dc;
+      --brand-2: #154cb3;
+      --brand-text: #1d63dc;
       --brand-fg: #ffffff;
-      --brand-soft: rgba(16, 42, 76, 0.08);
+      --brand-soft: rgba(29, 99, 220, 0.12);
 
       --in: #0e8a4c;
       --in-bg: #e7f6ee;
@@ -105,10 +106,11 @@
       --border-subtle: #1c2433;
       --border-strong: #334155;
 
-      --brand: #5b9cf5;
-      --brand-2: #3b7dd8;
-      --brand-fg: #08111e;
-      --brand-soft: rgba(91, 156, 245, 0.14);
+      --brand: #2563eb;
+      --brand-2: #1d4ed8;
+      --brand-text: #60a5fa;
+      --brand-fg: #ffffff;
+      --brand-soft: rgba(59, 130, 246, 0.2);
 
       --in: #34d399;
       --in-bg: rgba(52, 211, 153, 0.13);
@@ -148,10 +150,11 @@
         --border-subtle: #1c2433;
         --border-strong: #334155;
 
-        --brand: #5b9cf5;
-        --brand-2: #3b7dd8;
-        --brand-fg: #08111e;
-        --brand-soft: rgba(91, 156, 245, 0.14);
+        --brand: #2563eb;
+        --brand-2: #1d4ed8;
+        --brand-text: #60a5fa;
+        --brand-fg: #ffffff;
+        --brand-soft: rgba(59, 130, 246, 0.2);
 
         --in: #34d399;
         --in-bg: rgba(52, 211, 153, 0.13);
@@ -308,12 +311,12 @@
       width: 40px;
       height: 40px;
       border-radius: 13px;
-      background: linear-gradient(145deg, #102a4c 0%, #1e4b85 100%);
-      color: #ffffff;
+      background: linear-gradient(145deg, var(--brand) 0%, var(--brand-2) 100%);
+      color: var(--brand-fg);
       display: grid;
       place-items: center;
       flex-shrink: 0;
-      box-shadow: 0 4px 10px rgba(16, 42, 76, 0.22);
+      box-shadow: 0 4px 12px color-mix(in srgb, var(--brand) 28%, transparent);
     }
 
     .user-chip {
@@ -340,7 +343,7 @@
       height: 30px;
       border-radius: 999px;
       background: var(--brand-soft);
-      color: var(--brand);
+      color: var(--brand-text);
       font-weight: 800;
       font-size: 12px;
       display: grid;
@@ -536,8 +539,8 @@
 
     .notice-bar.info {
       background: var(--brand-soft);
-      color: var(--brand);
-      border-color: color-mix(in srgb, var(--brand) 22%, transparent);
+      color: var(--brand-text);
+      border-color: color-mix(in srgb, var(--brand) 25%, transparent);
     }
 
     .notice-btn {
@@ -615,9 +618,9 @@
     }
 
     .seg-btn.active {
-      background: var(--surface);
-      color: var(--text);
-      box-shadow: var(--shadow-xs);
+      background: var(--brand);
+      color: var(--brand-fg);
+      box-shadow: 0 3px 10px color-mix(in srgb, var(--brand) 26%, transparent);
     }
 
     /* Kartu Statistik Berwarna Fungsional */
@@ -656,7 +659,7 @@
 
     .kpi-icon.in { background: var(--in-bg); color: var(--in); }
     .kpi-icon.out { background: var(--out-bg); color: var(--out); }
-    .kpi-icon.brand { background: var(--brand-soft); color: var(--brand); }
+    .kpi-icon.brand { background: var(--brand-soft); color: var(--brand-text); }
     .kpi-icon.memorial { background: var(--memorial-bg); color: var(--memorial); }
 
     .kpi-val {
@@ -669,7 +672,7 @@
 
     .c-in { color: var(--in) !important; }
     .c-out { color: var(--out) !important; }
-    .c-brand { color: var(--brand) !important; }
+    .c-brand { color: var(--brand-text) !important; }
     .c-warn { color: var(--warn) !important; }
 
     /* Baris Ringkasan Akuntansi & Accordion */
@@ -717,8 +720,8 @@
 
     .accordion-btn[aria-expanded="true"] .accordion-chevron {
       transform: rotate(180deg);
-      background: var(--brand-soft);
-      color: var(--brand);
+      background: var(--brand);
+      color: var(--brand-fg);
     }
 
     .setting-row {
@@ -1066,6 +1069,13 @@
       background: var(--surface-2);
       color: var(--text-secondary);
       border: 1px solid var(--border);
+      transition: all 0.14s ease;
+    }
+
+    .saran-chip.active {
+      background: var(--brand);
+      color: var(--brand-fg);
+      border-color: var(--brand);
     }
 
     .saran-chip:active { transform: scale(0.96); }
@@ -1106,7 +1116,8 @@
     }
 
     .nav-item.active {
-      color: var(--brand);
+      color: var(--brand-text);
+      font-weight: 700;
     }
 
     .nav-pill {
@@ -1115,11 +1126,13 @@
       border-radius: 999px;
       display: grid;
       place-items: center;
-      transition: background-color 0.18s ease;
+      transition: background-color 0.18s ease, color 0.18s ease;
     }
 
     .nav-item.active .nav-pill {
-      background: var(--brand-soft);
+      background: var(--brand);
+      color: var(--brand-fg);
+      box-shadow: 0 3px 10px color-mix(in srgb, var(--brand) 25%, transparent);
     }
 
     .fab {
@@ -1584,12 +1597,12 @@
       const HIDE_BAL_KEY = "krk_hide_bal_v1";
       const THEME_KEY = "krk_theme_v1";
       const FONT_SCALE_KEY = "krk_font_scale_v1";
-      const INVITE_DRAFT_KEY = "krk_invite_draft_v1";
+      const INVITE_DRAFT_KEY = "krk_invite_draft_v2";
       const DEFAULT_APP_CFG = {
         namaAplikasi: "Kas Rukun Kematian",
-        subjudul: "Dsn. Singgahan, Ds. Pelem",
+        subjudul: "",
         kop1: "LAPORAN KEUANGAN",
-        kop2: "RUKUN KEMATIAN DSN. SINGGAHAN, DS. PELEM",
+        kop2: "",
         kop3: ""
       };
 
@@ -1612,7 +1625,7 @@
         rk: {
           label: "Rukun Kematian",
           kop1: "RUKUN KEMATIAN",
-          kop2: "DUSUN SINGGAHAN DESA PELEM",
+          kop2: "NAMA ORGANISASI / WILAYAH",
           kop3: "",
           kepada1: "Kepada",
           kepada2: "Yth. Bapak/Ibu ..............................",
@@ -1623,23 +1636,23 @@
           malamMode: false,
           hari: "Selasa",
           waktu: "19.30 WIB (Ba'da Isya')",
-          tempat: "Rumah Bapak KASUN",
+          tempat: "Sekretariat / Rumah Ketua",
           acara: [
             { judul: "Musyawarah Rukun Kematian", catatan: "" },
-            { judul: "Laporan Keuangan Tahun 2025", catatan: "" }
+            { judul: "Laporan Keuangan Tahunan", catatan: "" }
           ],
           penutup: "Demikian undangan ini kami buat, atas Kerjasamanya disampaikan terima kasih.",
           salamPenutup: "Wassalamualaikum Wr. Wb.",
-          tempatTerbit: "Pare",
+          tempatTerbit: "Desa / Kota",
           tglTerbit: "2026-01-10",
           jabatan: "Ketua",
-          namaTtd: "ASNAPUN"
+          namaTtd: "Nama Ketua"
         },
         qurban_pelunasan: {
           label: "Qurban · Pelunasan",
           kop1: "PANITIA PENGHIMPUN DANA QURBAN",
-          kop2: "LINGKUNGAN MASJID AL-JIHAAD",
-          kop3: "Singgahan-Pelem-Pare",
+          kop2: "LINGKUNGAN MASJID / MUSHOLLA",
+          kop3: "Alamat Sekretariat",
           kepada1: "Kepada",
           kepada2: "Yth. Bapak/Ibu ..............................",
           kepada3: "di tempat",
@@ -1649,23 +1662,23 @@
           malamMode: true,
           hari: "Sabtu Malam Minggu",
           waktu: "19.00 WIB (Ba'da Isya')",
-          tempat: "Rumah Bapak SUTRISNO",
+          tempat: "Rumah Ketua Panitia",
           acara: [
             { judul: "Informasi tentang Qurban", catatan: "(Bagi yang belum Betok/Giliran terakhir, diharap menuliskan : atas nama yang berqurban)" },
             { judul: "Pelunasan", catatan: "" }
           ],
           penutup: "Demikian undangan ini kami buat, atas Kerjasamanya disampaikan terima kasih.",
           salamPenutup: "Wassalamualaikum Wr. Wb.",
-          tempatTerbit: "Pare",
+          tempatTerbit: "Desa / Kota",
           tglTerbit: "2026-05-12",
           jabatan: "Ketua",
-          namaTtd: "SUTRISNO"
+          namaTtd: "Nama Ketua Panitia"
         },
         qurban_buku: {
           label: "Qurban · Tabungan",
           kop1: "PANITIA PENGHIMPUN DANA QURBAN",
-          kop2: "LINGKUNGAN MASJID AL-JIHAAD",
-          kop3: "Singgahan-Pelem-Pare",
+          kop2: "LINGKUNGAN MASJID / MUSHOLLA",
+          kop3: "Alamat Sekretariat",
           kepada1: "Kepada",
           kepada2: "Yth. Bapak/Ibu ..............................",
           kepada3: "di tempat",
@@ -1675,17 +1688,17 @@
           malamMode: true,
           hari: "Sabtu Malam Minggu",
           waktu: "19.00 WIB (Ba'da Isya')",
-          tempat: "Rumah Bapak SUTRISNO",
+          tempat: "Rumah Ketua Panitia",
           acara: [
             { judul: "Informasi tentang Qurban", catatan: "" },
             { judul: "Harap membawa buku tabungan Qurban untuk dicocokkan di bendahara", catatan: "" }
           ],
           penutup: "Demikian undangan ini kami buat, atas Kerjasamanya disampaikan terima kasih.",
           salamPenutup: "Wassalamualaikum Wr. Wb.",
-          tempatTerbit: "Pare",
+          tempatTerbit: "Desa / Kota",
           tglTerbit: "2026-04-15",
           jabatan: "Ketua",
-          namaTtd: "SUTRISNO"
+          namaTtd: "Nama Ketua Panitia"
         }
       };
       const SAMPUL_GRAD = [
@@ -1706,6 +1719,16 @@
           .replace(/>/g, "&gt;")
           .replace(/"/g, "&quot;")
           .replace(/'/g, "&#39;");
+      }
+
+      function maskEmailClient(email) {
+        const clean = String(email || "").trim().toLowerCase();
+        const at = clean.indexOf("@");
+        if (at <= 0) return "Email dirahasiakan";
+        const local = clean.slice(0, at);
+        const domain = clean.slice(at + 1);
+        const head = local.length <= 2 ? local.slice(0, 1) : local.slice(0, 2);
+        return head + "***@" + domain;
       }
 
       function rupiah(n, denganMinus) {
@@ -1999,7 +2022,7 @@
               db.years.push({
                 tahun: th, saldo_awal: null,
                 ketua: prev.ketua || "", bendahara: prev.bendahara || "",
-                tempat: prev.tempat || "Pelem", tglLap: "", honor: []
+                tempat: prev.tempat || "", tglLap: "", honor: []
               });
               saveDemoDB(db);
               return resolve({ ok: true, data: { years: db.years, tx: db.tx } });
@@ -2158,6 +2181,7 @@
         searchQuery: "",
         confirmOpenYear: false,
         configOpen: false,
+        kopEditorOpen: false,
         appEditorOpen: false,
         invite: loadInviteDraft(),
         inviteOpen: { head: false, isi: true, foot: false },
@@ -2671,7 +2695,7 @@
 
           if (curY > 260) { doc.addPage(); curY = 20; }
           const cfg = yc.config;
-          const tempatTgl = (cfg.tempat || "Pelem") + ", " + (cfg.tglLap ? tglIndo(cfg.tglLap) : "31 Desember " + yc.tahun);
+          const tempatTgl = (cfg.tempat ? cfg.tempat + ", " : "") + (cfg.tglLap ? tglIndo(cfg.tglLap) : "31 Desember " + yc.tahun);
           doc.setFont(fontName, "normal");
           doc.setFontSize(9.5);
           doc.text("Ketua", 54, curY + 4.5, { align: "center" });
@@ -2788,7 +2812,7 @@
             }
 
             const sigX = x0 + colW * 0.73;
-            const terbitTxt = (inv.tempatTerbit || "Pare") + ", " + (inv.tglTerbit ? tglIndo(inv.tglTerbit) : "-");
+            const terbitTxt = (inv.tempatTerbit ? inv.tempatTerbit + ", " : "") + (inv.tglTerbit ? tglIndo(inv.tglTerbit) : "-");
             doc.text(terbitTxt, sigX, y, { align: "center" });
             y += 4.6;
             doc.text(inv.jabatan || "Ketua", sigX, y, { align: "center" });
@@ -2833,7 +2857,7 @@
           "Acara   :\n" + (agendaTxt || "-") + "\n\n" +
           (inv.penutup ? inv.penutup + "\n\n" : "") +
           (inv.salamPenutup ? inv.salamPenutup + "\n\n" : "") +
-          (inv.tempatTerbit || "Pare") + ", " + (inv.tglTerbit ? tglIndo(inv.tglTerbit) : "-") + "\n" +
+          (inv.tempatTerbit ? inv.tempatTerbit + ", " : "") + (inv.tglTerbit ? tglIndo(inv.tglTerbit) : "-") + "\n" +
           (inv.jabatan || "Ketua") + "\n*" + (inv.namaTtd || "") + "*";
         if (navigator.share) {
           try { await navigator.share({ title: inv.kop1 || "Undangan", text: msg }); return; } catch (_) {}
@@ -3245,6 +3269,38 @@
 
       function renderLaporanTab(yc) {
         const cfg = yc.config;
+        const appCfg = getAppConfig();
+        let kopEditorHtml = "";
+        if (canManageSystem(state.user)) {
+          const isKopOpen = Boolean(state.kopEditorOpen);
+          const kopSummary = [appCfg.kop1, appCfg.kop2].filter(function (s) { return String(s || "").trim() !== ""; }).join(" · ") || "Kop laporan belum diatur";
+          kopEditorHtml =
+            '<section class="card no-print">' +
+              '<button type="button" class="accordion-btn" data-action="toggle-kop-editor" aria-expanded="' + (isKopOpen ? "true" : "false") + '">' +
+                '<div style="min-width:0">' +
+                  '<div class="t-section">Kop Laporan Keuangan</div>' +
+                  '<div class="t-caption" style="margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(kopSummary) + '</div>' +
+                '</div>' +
+                '<span style="display:inline-flex;align-items:center;gap:6px;flex-shrink:0">' +
+                  '<span class="t-caption c-brand" style="font-weight:700">' + (isKopOpen ? "Tutup" : "Ubah") + '</span>' +
+                  '<span class="accordion-chevron">' + svgIcon("chevronDown", 18) + '</span>' +
+                '</span>' +
+              '</button>' +
+              (isKopOpen
+                ? '<form id="form-kop-cfg" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">' +
+                    '<p class="t-caption" style="margin:0 0 12px">Sesuaikan judul kop pada lembar laporan &amp; unduhan PDF agar sesuai dengan organisasi Anda.</p>' +
+                    '<div class="field"><label class="label" for="kop-1">Kop Laporan Baris 1</label><input id="kop-1" class="input" type="text" required value="' + esc(appCfg.kop1) + '" placeholder="Contoh: LAPORAN KEUANGAN"/></div>' +
+                    '<div class="field"><label class="label" for="kop-2">Kop Laporan Baris 2</label><input id="kop-2" class="input" type="text" value="' + esc(appCfg.kop2) + '" placeholder="Contoh: RUKUN KEMATIAN DESA / LINGKUNGAN"/></div>' +
+                    '<div class="field"><label class="label" for="kop-3">Kop Laporan Baris 3 (Opsional)</label><input id="kop-3" class="input" type="text" value="' + esc(appCfg.kop3) + '" placeholder="Alamat / keterangan tambahan (opsional)"/></div>' +
+                    '<div class="btn-row">' +
+                      '<button type="submit" class="btn btn-primary"' + (state.saving ? ' disabled' : '') + '>' + (state.saving ? "Menyimpan..." : "Simpan kop laporan") + '</button>' +
+                      '<button type="button" class="btn btn-secondary" data-action="reset-kop-cfg">Reset Default</button>' +
+                    '</div>' +
+                  '</form>'
+                : '') +
+            '</section>';
+        }
+
         let editorHtml = "";
         if (state.user) {
           const isOpen = Boolean(state.configOpen);
@@ -3276,11 +3332,11 @@
               (isOpen
                 ? '<form id="form-config" data-year="' + yc.tahun + '" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">' +
                     '<div class="field-row">' +
-                      '<div class="field"><label class="label" for="cfg-ketua">Nama Ketua</label><input id="cfg-ketua" class="input" type="text" value="' + esc(cfg.ketua) + '" placeholder="ASNAPUN"/></div>' +
-                      '<div class="field"><label class="label" for="cfg-bendahara">Nama Bendahara</label><input id="cfg-bendahara" class="input" type="text" value="' + esc(cfg.bendahara) + '" placeholder="MAHMUDI"/></div>' +
+                      '<div class="field"><label class="label" for="cfg-ketua">Nama Ketua</label><input id="cfg-ketua" class="input" type="text" value="' + esc(cfg.ketua) + '" placeholder="Nama Ketua"/></div>' +
+                      '<div class="field"><label class="label" for="cfg-bendahara">Nama Bendahara</label><input id="cfg-bendahara" class="input" type="text" value="' + esc(cfg.bendahara) + '" placeholder="Nama Bendahara"/></div>' +
                     '</div>' +
                     '<div class="field-row">' +
-                      '<div class="field"><label class="label" for="cfg-tempat">Tempat Laporan</label><input id="cfg-tempat" class="input" type="text" value="' + esc(cfg.tempat) + '" placeholder="Pelem"/></div>' +
+                      '<div class="field"><label class="label" for="cfg-tempat">Tempat Laporan</label><input id="cfg-tempat" class="input" type="text" value="' + esc(cfg.tempat) + '" placeholder="Contoh: Nama Desa / Wilayah"/></div>' +
                       '<div class="field"><label class="label" for="cfg-tgl">Tanggal Laporan</label><input id="cfg-tgl" class="input" type="date" value="' + esc(cfg.tglLap) + '"/></div>' +
                     '</div>' +
                     '<div class="field">' +
@@ -3336,7 +3392,6 @@
             '</table>'
           : '<p style="font-size:11.5px;color:#6b7280;font-style:italic;margin:8px 0 14px">Daftar honor petugas belum diisi.</p>';
 
-        const appCfg = getAppConfig();
         const kopHeadingHtml = [appCfg.kop1, appCfg.kop2, appCfg.kop3]
           .filter(function (line) { return String(line || "").trim() !== ""; })
           .map(function (line) { return esc(line); })
@@ -3361,12 +3416,12 @@
               honorTableHtml +
               '<div class="report-sign">' +
                 '<div><div>&nbsp;</div><div><strong>Ketua</strong></div><div class="report-sign-space"></div><div><strong>' + esc(cfg.ketua || "..............................") + '</strong></div></div>' +
-                '<div><div>' + esc((cfg.tempat || "Pelem") + ", " + (cfg.tglLap ? tglIndo(cfg.tglLap) : "31 Desember " + yc.tahun)) + '</div><div><strong>Bendahara</strong></div><div class="report-sign-space"></div><div><strong>' + esc(cfg.bendahara || "..............................") + '</strong></div></div>' +
+                '<div><div>' + esc((cfg.tempat ? cfg.tempat + ", " : "") + (cfg.tglLap ? tglIndo(cfg.tglLap) : "31 Desember " + yc.tahun)) + '</div><div><strong>Bendahara</strong></div><div class="report-sign-space"></div><div><strong>' + esc(cfg.bendahara || "..............................") + '</strong></div></div>' +
               '</div>' +
             '</article>' +
           '</div>';
 
-        return editorHtml + actionsHtml + paperHtml;
+        return kopEditorHtml + editorHtml + actionsHtml + paperHtml;
       }
 
       function renderRekap() {
@@ -3487,27 +3542,34 @@
 
         const listHtml = state.users.length
           ? state.users.map(function (u) {
-              const isSelf = Boolean(state.user && u.email === state.user.email);
+              const targetKey = u.uid || u.email || "";
+              const isSelf = Boolean(
+                state.user && (
+                  (u.uid && state.user.uid && u.uid === state.user.uid) ||
+                  (u.email && state.user.email && u.email === state.user.email)
+                )
+              );
               const uIsSys = isSystemManager(u);
               const uHasAccess = uIsSys || u.kelola_akses === true || String(u.kelola_akses).toUpperCase() === "TRUE";
               const canDel = canManage && !isSelf && (isSysMgr || !uIsSys);
               const canDelegate = isSysMgr && !uIsSys && !isSelf;
+              const maskedEmail = u.email_masked || (u.email ? maskEmailClient(u.email) : "Email dirahasiakan");
 
               return (
                 '<div class="tx-item">' +
-                  '<div class="tx-squircle k" style="background:var(--brand-soft);color:var(--brand)">' + svgIcon("shield", 19) + '</div>' +
+                  '<div class="tx-squircle k" style="background:var(--brand-soft);color:var(--brand-text)">' + svgIcon("shield", 19) + '</div>' +
                   '<div class="tx-info">' +
                     '<div class="tx-title">' + esc(u.nama) + ' · <span class="c-brand">' + esc(u.peran) + '</span>' +
                       (uHasAccess ? ' <span class="t-caption c-in" style="font-weight:700">(' + (uIsSys ? "Pengelola" : "Delegasi Akses") + ')</span>' : '') +
                     '</div>' +
-                    '<div class="tx-meta">' + esc(u.email) + '</div>' +
+                    '<div class="tx-meta">' + esc(maskedEmail) + '</div>' +
                   '</div>' +
                   '<div style="display:flex;align-items:center;gap:6px;flex-shrink:0">' +
                     (canDelegate
-                      ? '<button type="button" class="btn ' + (uHasAccess ? 'btn-primary' : 'btn-secondary') + '" style="min-height:40px;padding:6px 10px;font-size:12px" data-delegate-user="' + esc(u.email) + '" data-next="' + (uHasAccess ? "0" : "1") + '">' + (uHasAccess ? "Cabut Akses" : "Beri Akses") + '</button>'
+                      ? '<button type="button" class="btn ' + (uHasAccess ? 'btn-primary' : 'btn-secondary') + '" style="min-height:40px;padding:6px 10px;font-size:12px" data-delegate-user="' + esc(targetKey) + '" data-next="' + (uHasAccess ? "0" : "1") + '">' + (uHasAccess ? "Cabut Akses" : "Beri Akses") + '</button>'
                       : '') +
                     (canDel
-                      ? '<button type="button" class="icon-btn c-out" data-rm-user="' + esc(u.email) + '" aria-label="Hapus ' + esc(u.email) + '">' + svgIcon("trash", 18) + '</button>'
+                      ? '<button type="button" class="icon-btn c-out" data-rm-user="' + esc(targetKey) + '" data-rm-name="' + esc(u.nama) + '" aria-label="Hapus ' + esc(u.nama) + '">' + svgIcon("trash", 18) + '</button>'
                       : '') +
                   '</div>' +
                 '</div>'
@@ -3518,8 +3580,8 @@
         const addFormHtml = canManage
           ? '<form id="form-add-user" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">' +
               '<div class="t-section" style="margin-bottom:10px">Tambah pengurus terdaftar</div>' +
-              '<div class="field"><label class="label" for="u-nama">Nama Lengkap</label><input id="u-nama" class="input" type="text" required placeholder="Contoh: Bpk. Sutrisno"/></div>' +
-              '<div class="field"><label class="label" for="u-email">Email Terdaftar</label><input id="u-email" class="input" type="email" required placeholder="nama@gmail.com"/></div>' +
+              '<div class="field"><label class="label" for="u-nama">Nama Lengkap</label><input id="u-nama" class="input" type="text" required placeholder="Contoh: Nama Pengurus"/></div>' +
+              '<div class="field"><label class="label" for="u-email">Email Terdaftar</label><input id="u-email" class="input" type="email" required placeholder="nama@email.com"/></div>' +
               '<div class="field"><label class="label" for="u-peran">Peran</label><select id="u-peran" class="select">' +
                 '<option value="Pengurus">Pengurus</option>' +
                 '<option value="Ketua">Ketua</option>' +
@@ -3549,7 +3611,7 @@
             '<section class="card">' +
               '<button type="button" class="accordion-btn" data-action="toggle-app-editor" aria-expanded="' + (isAppOpen ? "true" : "false") + '">' +
                 '<div style="min-width:0">' +
-                  '<div class="t-section">Identitas Aplikasi & Kop Laporan</div>' +
+                  '<div class="t-section">Identitas & Header Aplikasi</div>' +
                   '<div class="t-caption" style="margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(appCfg.namaAplikasi) + (appCfg.subjudul ? ' · ' + esc(appCfg.subjudul) : '') + '</div>' +
                 '</div>' +
                 '<span style="display:inline-flex;align-items:center;gap:6px;flex-shrink:0">' +
@@ -3559,14 +3621,11 @@
               '</button>' +
               (isAppOpen
                 ? '<form id="form-app-cfg" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">' +
-                    '<p class="t-caption" style="margin:0 0 12px">Ubah nama header aplikasi, wilayah, dan kop laporan keuangan agar sesuai dengan organisasi Anda.</p>' +
-                    '<div class="field"><label class="label" for="app-nama">Nama Header Aplikasi</label><input id="app-nama" class="input" type="text" required value="' + esc(appCfg.namaAplikasi) + '" placeholder="Kas Rukun Kematian"/></div>' +
-                    '<div class="field"><label class="label" for="app-sub">Subjudul / Wilayah Header</label><input id="app-sub" class="input" type="text" value="' + esc(appCfg.subjudul) + '" placeholder="Dsn. Singgahan, Ds. Pelem"/></div>' +
-                    '<div class="field"><label class="label" for="app-kop1">Kop Laporan Baris 1</label><input id="app-kop1" class="input" type="text" required value="' + esc(appCfg.kop1) + '" placeholder="LAPORAN KEUANGAN"/></div>' +
-                    '<div class="field"><label class="label" for="app-kop2">Kop Laporan Baris 2</label><input id="app-kop2" class="input" type="text" value="' + esc(appCfg.kop2) + '" placeholder="RUKUN KEMATIAN DSN. SINGGAHAN, DS. PELEM"/></div>' +
-                    '<div class="field"><label class="label" for="app-kop3">Kop Laporan Baris 3 (Opsional)</label><input id="app-kop3" class="input" type="text" value="' + esc(appCfg.kop3) + '" placeholder="Alamat / keterangan tambahan"/></div>' +
+                    '<p class="t-caption" style="margin:0 0 12px">Ubah nama dan subjudul wilayah pada header aplikasi agar sesuai dengan organisasi Anda. Pengaturan Kop Laporan tersedia di menu Laporan &amp; Cetak.</p>' +
+                    '<div class="field"><label class="label" for="app-nama">Nama Header Aplikasi</label><input id="app-nama" class="input" type="text" required value="' + esc(appCfg.namaAplikasi) + '" placeholder="Contoh: Kas Rukun Kematian"/></div>' +
+                    '<div class="field"><label class="label" for="app-sub">Subjudul / Wilayah Header</label><input id="app-sub" class="input" type="text" value="' + esc(appCfg.subjudul) + '" placeholder="Contoh: Dusun ..., Desa ... (opsional)"/></div>' +
                     '<div class="btn-row">' +
-                      '<button type="submit" class="btn btn-primary"' + (state.saving ? ' disabled' : '') + '>' + (state.saving ? "Menyimpan..." : "Simpan identitas") + '</button>' +
+                      '<button type="submit" class="btn btn-primary"' + (state.saving ? ' disabled' : '') + '>' + (state.saving ? "Menyimpan..." : "Simpan header") + '</button>' +
                       '<button type="button" class="btn btn-secondary" data-action="reset-app-cfg">Reset Default</button>' +
                     '</div>' +
                   '</form>'
@@ -3658,7 +3717,7 @@
             (inv.salamPenutup ? '<p class="invite-para">' + esc(inv.salamPenutup) + '</p>' : '') +
             '<div class="invite-sign-wrap">' +
               '<div class="invite-sign">' +
-                '<div>' + esc((inv.tempatTerbit || "Pare") + ", " + tglTerbitTxt) + '</div>' +
+                '<div>' + esc((inv.tempatTerbit ? inv.tempatTerbit + ", " : "") + tglTerbitTxt) + '</div>' +
                 '<div>' + esc(inv.jabatan || "Ketua") + '</div>' +
                 '<div class="invite-sign-space"></div>' +
                 '<div class="invite-sign-name">' + esc(inv.namaTtd || "....................") + '</div>' +
@@ -3677,7 +3736,7 @@
         return {
           head: (inv.kop1 || "Kop belum diisi") + (inv.kop2 ? " · " + inv.kop2 : ""),
           isi: (inv.hari || getHariFromYMD(inv.tglAcara, inv.malamMode) || "-") + ", " + (inv.tglAcara ? tglIndo(inv.tglAcara) : "-") + " · " + (inv.acara || []).length + " acara",
-          foot: (inv.tempatTerbit || "Pare") + ", " + (inv.tglTerbit ? tglIndo(inv.tglTerbit) : "-") + " · " + (inv.jabatan || "Ketua") + ": " + (inv.namaTtd || "-")
+          foot: (inv.tempatTerbit ? inv.tempatTerbit + ", " : "") + (inv.tglTerbit ? tglIndo(inv.tglTerbit) : "-") + " · " + (inv.jabatan || "Ketua") + ": " + (inv.namaTtd || "-")
         };
       }
 
@@ -3709,9 +3768,9 @@
             '</button>' +
             (state.inviteOpen.head
               ? '<div class="invite-form-panel" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">' +
-                  '<div class="field"><label class="label" for="inv-kop1">Kop Baris 1 (Judul Utama)</label><input id="inv-kop1" class="input inv-field" data-inv-key="kop1" type="text" value="' + esc(inv.kop1) + '" placeholder="RUKUN KEMATIAN"/></div>' +
-                  '<div class="field"><label class="label" for="inv-kop2">Kop Baris 2 (Subjudul)</label><input id="inv-kop2" class="input inv-field" data-inv-key="kop2" type="text" value="' + esc(inv.kop2) + '" placeholder="DUSUN SINGGAHAN DESA PELEM"/></div>' +
-                  '<div class="field"><label class="label" for="inv-kop3">Kop Baris 3 (Alamat / Opsional)</label><input id="inv-kop3" class="input inv-field" data-inv-key="kop3" type="text" value="' + esc(inv.kop3) + '" placeholder="Singgahan-Pelem-Pare"/></div>' +
+                  '<div class="field"><label class="label" for="inv-kop1">Kop Baris 1 (Judul Utama)</label><input id="inv-kop1" class="input inv-field" data-inv-key="kop1" type="text" value="' + esc(inv.kop1) + '" placeholder="Contoh: RUKUN KEMATIAN"/></div>' +
+                  '<div class="field"><label class="label" for="inv-kop2">Kop Baris 2 (Subjudul)</label><input id="inv-kop2" class="input inv-field" data-inv-key="kop2" type="text" value="' + esc(inv.kop2) + '" placeholder="Contoh: NAMA ORGANISASI / WILAYAH"/></div>' +
+                  '<div class="field"><label class="label" for="inv-kop3">Kop Baris 3 (Alamat / Opsional)</label><input id="inv-kop3" class="input inv-field" data-inv-key="kop3" type="text" value="' + esc(inv.kop3) + '" placeholder="Contoh: Desa - Kecamatan (opsional)"/></div>' +
                   '<div class="field-row">' +
                     '<div class="field"><label class="label" for="inv-kepada1">Label Tujuan</label><input id="inv-kepada1" class="input inv-field" data-inv-key="kepada1" type="text" value="' + esc(inv.kepada1) + '" placeholder="Kepada"/></div>' +
                     '<div class="field"><label class="label" for="inv-kepada3">Tempat Tujuan</label><input id="inv-kepada3" class="input inv-field" data-inv-key="kepada3" type="text" value="' + esc(inv.kepada3) + '" placeholder="di tempat"/></div>' +
@@ -3759,7 +3818,7 @@
                   '</label>' +
                   '<div class="field-row">' +
                     '<div class="field"><label class="label" for="inv-waktu">Waktu</label><input id="inv-waktu" class="input inv-field" data-inv-key="waktu" type="text" value="' + esc(inv.waktu) + '" placeholder="19.30 WIB (Ba\'da Isya\')"/></div>' +
-                    '<div class="field"><label class="label" for="inv-tempat">Tempat</label><input id="inv-tempat" class="input inv-field" data-inv-key="tempat" type="text" value="' + esc(inv.tempat) + '" placeholder="Rumah Bapak KASUN"/></div>' +
+                    '<div class="field"><label class="label" for="inv-tempat">Tempat</label><input id="inv-tempat" class="input inv-field" data-inv-key="tempat" type="text" value="' + esc(inv.tempat) + '" placeholder="Contoh: Balai Pertemuan / Rumah Ketua"/></div>' +
                   '</div>' +
                   '<div class="field">' +
                     '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">' +
@@ -3792,12 +3851,12 @@
             (state.inviteOpen.foot
               ? '<div class="invite-form-panel" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">' +
                   '<div class="field-row">' +
-                    '<div class="field"><label class="label" for="inv-tempatTerbit">Lokasi Diterbitkan</label><input id="inv-tempatTerbit" class="input inv-field" data-inv-key="tempatTerbit" type="text" value="' + esc(inv.tempatTerbit) + '" placeholder="Pare"/></div>' +
+                    '<div class="field"><label class="label" for="inv-tempatTerbit">Lokasi Diterbitkan</label><input id="inv-tempatTerbit" class="input inv-field" data-inv-key="tempatTerbit" type="text" value="' + esc(inv.tempatTerbit) + '" placeholder="Contoh: Nama Desa / Kota"/></div>' +
                     '<div class="field"><label class="label" for="inv-tglTerbit">Tanggal Diterbitkan</label><input id="inv-tglTerbit" class="input inv-field" data-inv-key="tglTerbit" type="date" value="' + esc(inv.tglTerbit) + '"/></div>' +
                   '</div>' +
                   '<div class="field-row">' +
                     '<div class="field"><label class="label" for="inv-jabatan">Jabatan TTD</label><input id="inv-jabatan" class="input inv-field" data-inv-key="jabatan" type="text" value="' + esc(inv.jabatan) + '" placeholder="Ketua"/></div>' +
-                    '<div class="field"><label class="label" for="inv-namaTtd">Nama Penandatangan</label><input id="inv-namaTtd" class="input inv-field" data-inv-key="namaTtd" type="text" value="' + esc(inv.namaTtd) + '" placeholder="ASNAPUN"/></div>' +
+                    '<div class="field"><label class="label" for="inv-namaTtd">Nama Penandatangan</label><input id="inv-namaTtd" class="input inv-field" data-inv-key="namaTtd" type="text" value="' + esc(inv.namaTtd) + '" placeholder="Nama penandatangan"/></div>' +
                   '</div>' +
                   '<button type="button" class="btn btn-primary" style="width:100%" data-inv-close="foot">Simpan & Tutup Bagian Foot</button>' +
                 '</div>'
@@ -3871,11 +3930,11 @@
               '<div class="field"><label class="label" for="bk-awal">Saldo Awal (opsional)</label><input id="bk-awal" class="input num money-input" type="text" inputmode="numeric" value="' + esc(yc.hasManualAwal ? formatInputRibuan(yc.saldoAwal) : "") + '" placeholder="Otomatis"/></div>' +
             '</div>' +
             '<div class="field-row">' +
-              '<div class="field"><label class="label" for="bk-ketua">Nama Ketua</label><input id="bk-ketua" class="input" type="text" value="' + esc(cfg.ketua) + '" placeholder="ASNAPUN"/></div>' +
-              '<div class="field"><label class="label" for="bk-bendahara">Nama Bendahara</label><input id="bk-bendahara" class="input" type="text" value="' + esc(cfg.bendahara) + '" placeholder="MAHMUDI"/></div>' +
+              '<div class="field"><label class="label" for="bk-ketua">Nama Ketua</label><input id="bk-ketua" class="input" type="text" value="' + esc(cfg.ketua) + '" placeholder="Nama Ketua"/></div>' +
+              '<div class="field"><label class="label" for="bk-bendahara">Nama Bendahara</label><input id="bk-bendahara" class="input" type="text" value="' + esc(cfg.bendahara) + '" placeholder="Nama Bendahara"/></div>' +
             '</div>' +
             '<div class="field-row">' +
-              '<div class="field"><label class="label" for="bk-tempat">Tempat Laporan</label><input id="bk-tempat" class="input" type="text" value="' + esc(cfg.tempat) + '" placeholder="Pelem"/></div>' +
+              '<div class="field"><label class="label" for="bk-tempat">Tempat Laporan</label><input id="bk-tempat" class="input" type="text" value="' + esc(cfg.tempat) + '" placeholder="Contoh: Nama Desa / Wilayah"/></div>' +
               '<div class="field"><label class="label" for="bk-tgl">Tanggal Laporan</label><input id="bk-tgl" class="input" type="date" value="' + esc(cfg.tglLap) + '"/></div>' +
             '</div>' +
             '<div id="book-form-err" class="notice-bar error" style="display:none;margin-bottom:12px"></div>' +
@@ -3921,7 +3980,7 @@
             '</div>' +
             '<div class="field">' +
               '<label class="label" id="lbl-uraian" for="tx-uraian">' + (jenis === "k" ? "Nama Almarhum" : "Keperluan / Sumber Dana") + '</label>' +
-              '<input id="tx-uraian" class="input" type="text" required value="' + esc(isEdit ? editTx.uraian : "") + '" placeholder="' + (jenis === "k" ? "Contoh: P. Giman" : "Contoh: Belanja Papan") + '"/>' +
+              '<input id="tx-uraian" class="input" type="text" required value="' + esc(isEdit ? editTx.uraian : "") + '" placeholder="' + (jenis === "k" ? "Contoh: Nama Almarhum" : "Contoh: Belanja Papan") + '"/>' +
               '<div class="saran-row" id="saran-chips" style="' + (jenis === "k" ? "display:none" : "") + '"></div>' +
             '</div>' +
             '<div id="wrap-nominal-k" style="' + (jenis === "k" ? "" : "display:none") + '">' +
@@ -3965,7 +4024,7 @@
         document.getElementById("wrap-nominal-k").style.display = jenis === "k" ? "" : "none";
         document.getElementById("wrap-nominal-io").style.display = jenis !== "k" ? "" : "none";
         document.getElementById("lbl-uraian").textContent = jenis === "k" ? "Nama Almarhum" : "Keperluan / Sumber Dana";
-        document.getElementById("tx-uraian").placeholder = jenis === "k" ? "Contoh: P. Giman" : (jenis === "in" ? "Contoh: Sumbangan Makam" : "Contoh: Belanja Papan");
+        document.getElementById("tx-uraian").placeholder = jenis === "k" ? "Contoh: Nama Almarhum" : (jenis === "in" ? "Contoh: Sumbangan Makam" : "Contoh: Belanja Papan");
 
         const saranBox = document.getElementById("saran-chips");
         if (jenis === "k") {
@@ -3973,9 +4032,11 @@
           saranBox.innerHTML = "";
         } else {
           saranBox.style.display = "flex";
+          const curUraian = document.getElementById("tx-uraian").value.trim().toLowerCase();
           const list = jenis === "in" ? SARAN_IN : SARAN_OUT;
           saranBox.innerHTML = list.map(function (s) {
-            return '<button type="button" class="saran-chip" data-saran="' + esc(s) + '">' + esc(s) + '</button>';
+            const isSel = curUraian && curUraian === s.toLowerCase();
+            return '<button type="button" class="saran-chip' + (isSel ? ' active' : '') + '" data-saran="' + esc(s) + '">' + esc(s) + '</button>';
           }).join("");
         }
 
@@ -4034,13 +4095,13 @@
         if (r.page === "tahun") {
           leftHtml =
             '<a href="#buku" class="icon-btn" aria-label="Kembali ke Buku Kas">' + svgIcon("back", 22) + '</a>' +
-            '<div style="min-width:0"><h1 class="t-title" style="margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Buku Kas ' + r.year + '</h1><div class="t-caption">' + esc(appCfg.subjudul) + '</div></div>';
+            '<div style="min-width:0"><h1 class="t-title" style="margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Buku Kas ' + r.year + '</h1><div class="t-caption">' + esc(appCfg.subjudul || appCfg.namaAplikasi) + '</div></div>';
         } else if (r.page === "undangan") {
           leftHtml =
             '<a href="#beranda" class="icon-btn" aria-label="Kembali ke Beranda">' + svgIcon("back", 22) + '</a>' +
             '<div style="min-width:0"><h1 class="t-title" style="margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Buat Undangan</h1><div class="t-caption">Format Resmi Rukun Kematian & Qurban</div></div>';
         } else {
-          const subMap = { beranda: appCfg.subjudul, buku: "Arsip Buku Tahunan", rekap: "Perbandingan Antar Tahun", akun: "Pengurus & Hak Akses" };
+          const subMap = { beranda: appCfg.subjudul || "Ringkasan & Arus Kas", buku: "Arsip Buku Tahunan", rekap: "Perbandingan Antar Tahun", akun: "Pengurus & Hak Akses" };
           leftHtml =
             '<div class="brand-mark" aria-hidden="true">' + svgIcon("book", 20) + '</div>' +
             '<div style="min-width:0"><h1 class="t-title" style="margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(appCfg.namaAplikasi) + '</h1><div class="t-caption">' + esc(subMap[r.page] || "") + '</div></div>';
@@ -4110,7 +4171,10 @@
                 state.users = uRes.users || [];
               } else {
                 state.users = [];
-                state.userListError = (uRes && uRes.error) ? uRes.error : "Daftar anggota belum tersedia.";
+                const rawErr = (uRes && uRes.error) ? uRes.error : "";
+                state.userListError = /aksi tidak dikenal|masuk dengan email terdaftar/i.test(rawErr)
+                  ? "Apps Script belum di-deploy versi baru. Di Apps Script, tempel Code.gs terbaru lalu klik Deploy → Manage deployments → Edit (pensil) → Version: New version → Deploy."
+                  : (rawErr || "Daftar anggota belum tersedia.");
               }
             } catch (_) {
               state.users = [];
@@ -4302,6 +4366,8 @@
         if (saranBtn) {
           const inp = document.getElementById("tx-uraian");
           if (inp) inp.value = saranBtn.getAttribute("data-saran");
+          document.querySelectorAll("#saran-chips .saran-chip").forEach(function (b) { b.classList.remove("active"); });
+          saranBtn.classList.add("active");
           return;
         }
 
@@ -4425,15 +4491,25 @@
             if (!canManageSystem(state.user) || state.saving) return;
             const nEl = document.getElementById("app-nama");
             const sEl = document.getElementById("app-sub");
-            const k1El = document.getElementById("app-kop1");
-            const k2El = document.getElementById("app-kop2");
-            const k3El = document.getElementById("app-kop3");
             if (nEl) nEl.value = DEFAULT_APP_CFG.namaAplikasi;
             if (sEl) sEl.value = DEFAULT_APP_CFG.subjudul;
+            showToast("Isian dikembalikan ke default. Ketuk Simpan header untuk menerapkan.");
+            return;
+          }
+          if (act === "toggle-kop-editor") {
+            if (!canManageSystem(state.user)) return;
+            state.kopEditorOpen = !state.kopEditorOpen;
+            return renderApp();
+          }
+          if (act === "reset-kop-cfg") {
+            if (!canManageSystem(state.user) || state.saving) return;
+            const k1El = document.getElementById("kop-1");
+            const k2El = document.getElementById("kop-2");
+            const k3El = document.getElementById("kop-3");
             if (k1El) k1El.value = DEFAULT_APP_CFG.kop1;
             if (k2El) k2El.value = DEFAULT_APP_CFG.kop2;
             if (k3El) k3El.value = DEFAULT_APP_CFG.kop3;
-            showToast("Isian dikembalikan ke default. Ketuk Simpan identitas untuk menerapkan.");
+            showToast("Kop laporan dikembalikan ke default. Ketuk Simpan kop laporan untuk menerapkan.");
             return;
           }
           if (act === "add-honor") {
@@ -4457,6 +4533,7 @@
             else setAuthEmail("");
             state.user = null;
             state.configOpen = false;
+            state.kopEditorOpen = false;
             state.appEditorOpen = false;
             showToast("Anda keluar ke mode baca saja.");
             renderApp();
@@ -4475,12 +4552,16 @@
         const delgBtn = e.target.closest("[data-delegate-user]");
         if (delgBtn && !state.saving) {
           if (!isSystemManager(state.user)) return;
-          const targetEmail = delgBtn.getAttribute("data-delegate-user");
+          const targetId = delgBtn.getAttribute("data-delegate-user") || "";
           const nextAccess = delgBtn.getAttribute("data-next") === "1";
           state.saving = true;
           delgBtn.disabled = true;
           try {
-            const res = await apiCall("user.delegate", { email: targetEmail, kelola_akses: nextAccess });
+            const res = await apiCall("user.delegate", {
+              uid: targetId,
+              email: targetId.indexOf("@") >= 0 ? targetId : "",
+              kelola_akses: nextAccess
+            });
             if (!res.ok) throw new Error(res.error);
             state.users = res.users || (res.data && res.data.users) || state.users;
             if (state.data) state.data.users = state.users;
@@ -4498,16 +4579,20 @@
         const rmUserBtn = e.target.closest("[data-rm-user]");
         if (rmUserBtn && !state.saving) {
           if (!canManageSystem(state.user)) return;
-          const email = rmUserBtn.getAttribute("data-rm-user");
+          const targetId = rmUserBtn.getAttribute("data-rm-user") || "";
+          const targetName = rmUserBtn.getAttribute("data-rm-name") || "pengguna ini";
           if (rmUserBtn.getAttribute("data-confirmed") !== "1") {
             rmUserBtn.setAttribute("data-confirmed", "1");
-            showToast("Ketuk ikon hapus sekali lagi untuk menghapus " + email);
+            showToast("Ketuk ikon hapus sekali lagi untuk menghapus " + targetName);
             setTimeout(function () { if (rmUserBtn) rmUserBtn.removeAttribute("data-confirmed"); }, 3500);
             return;
           }
           state.saving = true;
           try {
-            const res = await apiCall("user.remove", { email: email });
+            const res = await apiCall("user.remove", {
+              uid: targetId,
+              email: targetId.indexOf("@") >= 0 ? targetId : ""
+            });
             if (!res.ok) throw new Error(res.error);
             state.users = res.users || (res.data && res.data.users) || [];
             if (state.data) state.data.users = state.users;
@@ -4806,7 +4891,11 @@
           try {
             const res = await apiCall("auth.login", { email: emailVal });
             if (!res || !res.ok || !res.user) {
-              throw new Error((res && res.error) || "Email belum terdaftar atau tidak aktif.");
+              const rawErr = (res && res.error) ? res.error : "";
+              const msgOut = /masuk dengan email terdaftar untuk melakukan aksi ini|aksi tidak dikenal/i.test(rawErr)
+                ? "Server Apps Script masih memakai versi lama (belum di-deploy ulang). Buka Apps Script → tempel Code.gs terbaru → klik Deploy → Manage deployments → Edit (ikon pensil) → pilih New version → Deploy."
+                : (rawErr || "Email belum terdaftar atau tidak aktif.");
+              throw new Error(msgOut);
             }
             setAuthEmail(res.user.email || emailVal);
             state.user = res.user;
@@ -4834,10 +4923,7 @@
           if (!canManageSystem(state.user) || state.saving) return;
           const payloadApp = {
             namaAplikasi: document.getElementById("app-nama").value.trim() || DEFAULT_APP_CFG.namaAplikasi,
-            subjudul: document.getElementById("app-sub").value.trim(),
-            kop1: document.getElementById("app-kop1").value.trim() || DEFAULT_APP_CFG.kop1,
-            kop2: document.getElementById("app-kop2").value.trim(),
-            kop3: document.getElementById("app-kop3").value.trim()
+            subjudul: document.getElementById("app-sub").value.trim()
           };
           state.saving = true;
           renderApp();
@@ -4851,9 +4937,39 @@
             if (res.app) state.data.app = res.app;
             saveCache(state.data);
             state.appEditorOpen = false;
-            showToast("Identitas aplikasi & kop laporan disimpan.");
+            showToast("Nama header aplikasi disimpan.");
           } catch (err) {
-            showToast(err.message || "Gagal menyimpan identitas aplikasi.");
+            showToast(err.message || "Gagal menyimpan header aplikasi.");
+          } finally {
+            state.saving = false;
+            renderApp();
+          }
+          return;
+        }
+
+        if (e.target.id === "form-kop-cfg") {
+          e.preventDefault();
+          if (!canManageSystem(state.user) || state.saving) return;
+          const payloadKop = {
+            kop1: document.getElementById("kop-1").value.trim() || DEFAULT_APP_CFG.kop1,
+            kop2: document.getElementById("kop-2").value.trim(),
+            kop3: document.getElementById("kop-3").value.trim()
+          };
+          state.saving = true;
+          renderApp();
+          try {
+            const res = await apiCall("app.save", payloadKop);
+            if (!res.ok) throw new Error(res.error);
+            if (res.data) {
+              state.data = res.data;
+              state.calcs = computeAll(state.data);
+            }
+            if (res.app) state.data.app = res.app;
+            saveCache(state.data);
+            state.kopEditorOpen = false;
+            showToast("Kop laporan keuangan disimpan.");
+          } catch (err) {
+            showToast(err.message || "Gagal menyimpan kop laporan.");
           } finally {
             state.saving = false;
             renderApp();

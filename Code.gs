@@ -33,9 +33,9 @@ const PERAN = ['Bendahara', 'Ketua', 'Pengurus', 'Pengelola Sistem'];
 const JENIS = ['k', 'in', 'out']; // k = warga meninggal, in = uang masuk lain, out = uang keluar lain
 const DEFAULT_APP = {
   namaAplikasi: 'Kas Rukun Kematian',
-  subjudul: 'Dsn. Singgahan, Ds. Pelem',
+  subjudul: '',
   kop1: 'LAPORAN KEUANGAN',
-  kop2: 'RUKUN KEMATIAN DSN. SINGGAHAN, DS. PELEM',
+  kop2: '',
   kop3: ''
 };
 
@@ -70,7 +70,7 @@ function setup() {
   if (email && !rows_('Pengguna').length) {
     put_('Pengguna', { email: email, nama: 'Pengelola Sistem', peran: 'Pengelola Sistem', aktif: true, kelola_akses: true });
   }
-  if (!rows_('Konfigurasi').length) put_('Konfigurasi', { tahun: new Date().getFullYear(), saldo_awal: 0, ketua: '', bendahara: '', tempat: 'Pelem', tgl_laporan: '' });
+  if (!rows_('Konfigurasi').length) put_('Konfigurasi', { tahun: new Date().getFullYear(), saldo_awal: 0, ketua: '', bendahara: '', tempat: '', tgl_laporan: '' });
   if (!rows_('Aplikasi').length) {
     Object.keys(DEFAULT_APP).forEach(function (k) { put_('Aplikasi', { kunci: k, nilai: DEFAULT_APP[k] }); });
   }
@@ -82,73 +82,36 @@ function setup() {
   Logger.log('Berikutnya: Deploy sebagai Web app (Execute as: Me, Who has access: Anyone / Siapa saja).');
 }
 
-/** Jalankan fungsi ini SEKALI di editor Apps Script untuk mengisi Buku Tahun 2025 sesuai laporan PDF. */
-function seed2025() {
+/** Contoh opsional untuk mengisi data simulasi di tahun berjalan apabila ingin uji coba. */
+function seedContoh() {
   ss_();
-  const existingTx2025 = rows_('Transaksi').filter(function (t) { return +t.tahun === 2025; });
-  if (existingTx2025.length > 0) {
-    Logger.log('Transaksi tahun 2025 sudah ada (' + existingTx2025.length + ' baris). Tidak ada duplikasi.');
+  const th = new Date().getFullYear();
+  const existing = rows_('Transaksi').filter(function (t) { return +t.tahun === th; });
+  if (existing.length > 0) {
+    Logger.log('Transaksi tahun ' + th + ' sudah ada (' + existing.length + ' baris).');
     return;
   }
-
-  const cfg2025 = rows_('Konfigurasi').filter(function (c) { return +c.tahun === 2025; })[0];
-  const dataCfg = { tahun: 2025, saldo_awal: 895000, ketua: 'ASNAPUN', bendahara: 'MAHMUDI', tempat: 'Pelem', tgl_laporan: '2026-01-01' };
-  if (cfg2025) set_('Konfigurasi', cfg2025._row, dataCfg);
+  const cfg = rows_('Konfigurasi').filter(function (c) { return +c.tahun === th; })[0];
+  const dataCfg = { tahun: th, saldo_awal: 1000000, ketua: 'Ketua Organisasi', bendahara: 'Bendahara', tempat: 'Desa', tgl_laporan: th + '-12-31' };
+  if (cfg) set_('Konfigurasi', cfg._row, dataCfg);
   else put_('Konfigurasi', dataCfg);
-
-  const items2025 = [
-    { no: '', tgl: '2025-01-01', uraian: 'Dari My Republic', ket: '',               jenis: 'in',  masuk: 700000,  keluar: 0 },
-    { no: 3,  tgl: '2025-01-05', uraian: 'Wiyono',           ket: '',               jenis: 'k',   masuk: 771000,  keluar: 600000 },
-    { no: 4,  tgl: '2025-03-03', uraian: 'Maslikah',         ket: '',               jenis: 'k',   masuk: 502000,  keluar: 600000 },
-    { no: 5,  tgl: '2025-04-16', uraian: 'Supardi',          ket: '',               jenis: 'k',   masuk: 1270000, keluar: 600000 },
-    { no: 6,  tgl: '2025-06-03', uraian: 'Ismi',             ket: '',               jenis: 'k',   masuk: 787000,  keluar: 600000 },
-    { no: 7,  tgl: '2025-06-05', uraian: 'Supri',            ket: '',               jenis: 'k',   masuk: 368000,  keluar: 0 },
-    { no: '', tgl: '2025-06-05', uraian: 'Sumbangan Makam',  ket: '',               jenis: 'in',  masuk: 1000000, keluar: 0 },
-    { no: 8,  tgl: '2025-07-16', uraian: 'Gatot N',          ket: '',               jenis: 'k',   masuk: 757000,  keluar: 600000 },
-    { no: '', tgl: '2025-07-19', uraian: 'Beli Papan',       ket: '',               jenis: 'out', masuk: 0,       keluar: 320000 },
-    { no: 9,  tgl: '2025-07-24', uraian: 'Kozin',            ket: '',               jenis: 'k',   masuk: 1387000, keluar: 600000 },
-    { no: 10, tgl: '2025-08-26', uraian: 'Rukadi',           ket: '',               jenis: 'k',   masuk: 865000,  keluar: 600000 },
-    { no: '', tgl: '2025-09-26', uraian: 'Janiyah',          ket: 'H. Soebiyanto',  jenis: 'in',  masuk: 1000000, keluar: 0 },
-    { no: 11, tgl: '2025-10-10', uraian: 'Misdi',            ket: '',               jenis: 'k',   masuk: 1048000, keluar: 600000 },
-    { no: '', tgl: '2025-10-10', uraian: 'Sumbangan Makam',  ket: 'Kel. Lia Saiful',jenis: 'in',  masuk: 500000,  keluar: 0 },
-    { no: '', tgl: '2025-10-10', uraian: 'Sumbangan Tower',  ket: '',               jenis: 'in',  masuk: 1000000, keluar: 0 },
-    { no: 12, tgl: '2025-11-01', uraian: 'Parman',           ket: 'Nov 2025',       jenis: 'k',   masuk: 720000,  keluar: 600000 },
-    { no: 13, tgl: '2025-11-25', uraian: 'Suryatin',         ket: '',               jenis: 'k',   masuk: 1165000, keluar: 600000 },
-    { no: '', tgl: '2025-11-25', uraian: 'Beli Papan',       ket: '',               jenis: 'out', masuk: 0,       keluar: 350000 },
-    { no: 14, tgl: '2025-12-06', uraian: 'Ariani',           ket: '',               jenis: 'k',   masuk: 1262000, keluar: 600000 },
-    { no: 15, tgl: '2025-12-12', uraian: 'Sumarlin',         ket: '',               jenis: 'k',   masuk: 996000,  keluar: 600000 }
-  ];
 
   let seq = rows_('Transaksi').reduce(function (m, r) { return Math.max(m, +r.seq || 0); }, 0);
   const ts = now_();
-  items2025.forEach(function (it) {
+  [
+    { no: 1,  tgl: th + '-01-15', uraian: 'Warga Contoh A', ket: '', jenis: 'k',   masuk: 900000, keluar: 600000 },
+    { no: '', tgl: th + '-02-10', uraian: 'Sumbangan Kas',  ket: '', jenis: 'in',  masuk: 500000, keluar: 0 },
+    { no: '', tgl: th + '-03-05', uraian: 'Belanja Perlengkapan', ket: '', jenis: 'out', masuk: 0, keluar: 250000 }
+  ].forEach(function (it) {
     put_('Transaksi', {
-      id: Utilities.getUuid(), tahun: 2025, seq: ++seq,
+      id: Utilities.getUuid(), tahun: th, seq: ++seq,
       no_buku: it.no, tanggal: it.tgl, uraian: it.uraian, keterangan: it.ket,
       jenis: it.jenis, masuk: it.masuk, keluar: it.keluar,
-      dibuat_oleh: 'seed2025', diubah: ts
+      dibuat_oleh: 'seedContoh', diubah: ts
     });
   });
-
-  rows_('Honor').filter(function (h) { return +h.tahun === 2025; }).reverse().forEach(function (h) { sheet_('Honor').deleteRow(h._row); });
-  [
-    { nama: 'Sutrisno', jumlah: 1500000 },
-    { nama: 'Juni',     jumlah: 500000 },
-    { nama: 'Juni',     jumlah: 500000 },
-    { nama: 'Kolik',    jumlah: 650000 }
-  ].forEach(function (h, i) {
-    put_('Honor', { id: Utilities.getUuid(), tahun: 2025, urutan: i + 1, nama: h.nama, jumlah: h.jumlah });
-  });
-
-  // Jika buku 2026 masih kosong dengan saldo_awal 0, kosongkan agar otomatis meneruskan sisa 2025 (Rp 5.973.000)
-  const cfg2026 = rows_('Konfigurasi').filter(function (c) { return +c.tahun === 2026; })[0];
-  const tx2026 = rows_('Transaksi').filter(function (t) { return +t.tahun === 2026; });
-  if (cfg2026 && !tx2026.length && +cfg2026.saldo_awal === 0) {
-    set_('Konfigurasi', cfg2026._row, { saldo_awal: '' });
-  }
-
   rebuildRingkasan_();
-  Logger.log('Data tahun buku 2025 berhasil diisi (Saldo akhir dibawa ke 2026: Rp 5.973.000).');
+  Logger.log('Data contoh tahun ' + th + ' berhasil dibuat.');
 }
 
 /** Sheet Ringkasan berisi rumus, bisa dibaca langsung tanpa UI. */
@@ -209,19 +172,19 @@ function doPost(e) {
       }
       const matched = auth_(loginEmail);
       if (!matched) {
-        return json_({ ok: false, error: 'Email "' + loginEmail + '" belum terdaftar atau nonaktif.' });
+        return json_({ ok: false, error: 'Email belum terdaftar atau nonaktif.' });
       }
-      return json_({ ok: true, user: pub_(matched), data: readAll_() });
+      return json_({ ok: true, user: pub_(matched, true), data: readAll_() });
     }
     const u = auth_(req.token || req.email);
-    if (act === 'me') return json_({ ok: true, user: u ? pub_(u) : null });
+    if (act === 'me') return json_({ ok: true, user: u ? pub_(u, true) : null });
     if (act === 'user.list') {
       if (!u && !publicRead_()) return json_({ ok: false, error: 'login' });
       return json_({ ok: true, users: readUsers_() });
     }
     if (act === 'all') {
       if (!u && !publicRead_()) return json_({ ok: false, error: 'login' });
-      return json_({ ok: true, data: readAll_(), user: u ? pub_(u) : null });
+      return json_({ ok: true, data: readAll_(), user: u ? pub_(u, true) : null });
     }
     if (!u) return json_({ ok: false, error: 'Masuk dengan email terdaftar untuk melakukan aksi ini.' });
     if (!H[act]) return json_({ ok: false, error: 'Aksi tidak dikenal.' });
@@ -281,7 +244,7 @@ const H = {
     if (ys.indexOf(th) >= 0) throw new Error('Buku tahun ' + th + ' sudah ada.');
     const prev = rows_('Konfigurasi').filter(function (c) { return +c.tahun < th; })
       .sort(function (a, b) { return +b.tahun - +a.tahun; })[0] || {};
-    put_('Konfigurasi', { tahun: th, saldo_awal: '', ketua: prev.ketua || '', bendahara: prev.bendahara || '', tempat: prev.tempat || 'Pelem', tgl_laporan: '' });
+    put_('Konfigurasi', { tahun: th, saldo_awal: '', ketua: prev.ketua || '', bendahara: prev.bendahara || '', tempat: prev.tempat || '', tgl_laporan: '' });
     rebuildRingkasan_();
   },
   'year.update': function (p) {
@@ -327,20 +290,18 @@ const H = {
   },
   'user.delegate': function (p, u) {
     if (!isSystemManager_(u)) throw new Error('Hanya Pengelola Sistem yang boleh mendelegasikan akses.');
-    const email = String(p.email || '').trim().toLowerCase();
-    const r = rows_('Pengguna').filter(function (x) { return String(x.email).toLowerCase() === email; })[0];
-    if (!r) throw new Error('Pengguna tidak ditemukan.');
-    if (isSystemManager_(r)) throw new Error('Pengelola Sistem sudah memiliki akses penuh.');
+    const target = findUserRow_(p);
+    if (!target) throw new Error('Pengguna tidak ditemukan.');
+    if (isSystemManager_(target)) throw new Error('Pengelola Sistem sudah memiliki akses penuh.');
     ensureSheetCols_('Pengguna');
-    set_('Pengguna', r._row, { kelola_akses: Boolean(p.kelola_akses) });
+    set_('Pengguna', target._row, { kelola_akses: Boolean(p.kelola_akses) });
     return { users: readUsers_() };
   },
   'user.remove': function (p, u) {
     need_(u);
-    const email = String(p.email || '').toLowerCase();
-    if (email === u.email) throw new Error('Tidak bisa menghapus akun sendiri.');
-    const r = rows_('Pengguna').filter(function (x) { return String(x.email).toLowerCase() === email; })[0];
-    if (!r) throw new Error('Email tidak ditemukan.');
+    const r = findUserRow_(p);
+    if (!r) throw new Error('Pengguna tidak ditemukan.');
+    if (String(r.email).trim().toLowerCase() === u.email) throw new Error('Tidak bisa menghapus akun sendiri.');
     if (isSystemManager_(r) && !isSystemManager_(u)) {
       throw new Error('Tidak dapat menghapus Pengelola Sistem.');
     }
@@ -349,14 +310,15 @@ const H = {
   },
   'app.save': function (p, u) {
     need_(u);
+    const cur = readApp_();
     const appData = {
-      namaAplikasi: str_(p.namaAplikasi, 80) || DEFAULT_APP.namaAplikasi,
-      subjudul: str_(p.subjudul, 100),
-      kop1: str_(p.kop1, 100) || DEFAULT_APP.kop1,
-      kop2: str_(p.kop2, 120),
-      kop3: str_(p.kop3, 120)
+      namaAplikasi: p.namaAplikasi !== undefined ? (str_(p.namaAplikasi, 80) || DEFAULT_APP.namaAplikasi) : cur.namaAplikasi,
+      subjudul: p.subjudul !== undefined ? str_(p.subjudul, 100) : cur.subjudul,
+      kop1: p.kop1 !== undefined ? (str_(p.kop1, 100) || DEFAULT_APP.kop1) : cur.kop1,
+      kop2: p.kop2 !== undefined ? str_(p.kop2, 120) : cur.kop2,
+      kop3: p.kop3 !== undefined ? str_(p.kop3, 120) : cur.kop3
     };
-    const sh = ensureAppSheet_();
+    ensureAppSheet_();
     const existing = rows_('Aplikasi');
     Object.keys(appData).forEach(function (k) {
       const hit = existing.filter(function (x) { return String(x.kunci) === k; })[0];
@@ -370,7 +332,7 @@ const H = {
 /* ================= AUTENTIKASI & HAK AKSES ================= */
 
 function isTruthy_(v) {
-  return v === true || ['TRUE', 'YA', '1'].indexOf(String(v).trim().toUpperCase()) >= 0;
+  return v === true || ['TRUE', 'YA', '1', 'YES', 'AKTIF', 'BERI AKSES', 'ON'].indexOf(String(v).trim().toUpperCase()) >= 0;
 }
 
 function isSystemManager_(u) {
@@ -396,19 +358,48 @@ function need_(u) {
   }
 }
 
-function pub_(u) {
-  return {
-    email: String(u.email).trim().toLowerCase(),
+function uid_(email) {
+  const clean = String(email || '').trim().toLowerCase();
+  if (!clean) return '';
+  return Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, clean)).slice(0, 16);
+}
+
+function maskEmail_(email) {
+  const clean = String(email || '').trim().toLowerCase();
+  const at = clean.indexOf('@');
+  if (at <= 0) return 'Email dirahasiakan';
+  const local = clean.slice(0, at);
+  const domain = clean.slice(at + 1);
+  const head = local.length <= 2 ? local.slice(0, 1) : local.slice(0, 2);
+  return head + '***@' + domain;
+}
+
+function findUserRow_(p) {
+  const targetUid = String(p.uid || '').trim();
+  const targetEmail = String(p.email || '').trim().toLowerCase();
+  return rows_('Pengguna').filter(function (x) {
+    const em = String(x.email || '').trim().toLowerCase();
+    return (targetUid && uid_(em) === targetUid) || (targetEmail && em === targetEmail);
+  })[0];
+}
+
+function pub_(u, includeOwnEmail) {
+  const em = String(u.email || '').trim().toLowerCase();
+  const out = {
+    uid: uid_(em),
+    email_masked: maskEmail_(em),
     nama: String(u.nama || ''),
     peran: String(u.peran || 'Pengurus'),
     kelola_akses: isSystemManager_(u) || isTruthy_(u.kelola_akses)
   };
+  if (includeOwnEmail) out.email = em;
+  return out;
 }
 
 function readUsers_() {
   return rows_('Pengguna')
     .filter(function (u) { return isTruthy_(u.aktif); })
-    .map(pub_);
+    .map(function (u) { return pub_(u, false); });
 }
 
 function readApp_() {

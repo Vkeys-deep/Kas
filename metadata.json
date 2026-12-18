@@ -1,6 +1,6 @@
 {
   "name": "Kas Rukun Kematian",
-  "description": "Pembukuan kas Rukun Kematian Dsn. Singgahan, Ds. Pelem — ringkasan arus kas, grafik analisis, buku kas tahunan, dan laporan PDF/CSV siap cetak.",
+  "description": "Pembukuan kas Rukun Kematian — ringkasan arus kas, grafik analisis, buku kas tahunan, undangan, dan laporan PDF/CSV siap cetak.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
